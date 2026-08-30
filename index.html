@@ -1,0 +1,7274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
+<title>Ludo Game - Created by Aarim Rana</title>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+}
+
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:
+        radial-gradient(circle at top,#4b4e58,#25272d 48%,#111214);
+    color:white;
+    text-align:center;
+}
+
+button,input{
+    font-family:inherit;
+}
+
+button{
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+    transform:none!important;
+}
+
+/* =========================================================
+   SETUP
+========================================================= */
+
+#setupScreen{
+    width:min(1000px,95vw);
+    margin:auto;
+    padding:30px 15px 50px;
+}
+
+#setupScreen h1{
+    font-size:clamp(42px,8vw,65px);
+    margin:5px 0;
+    letter-spacing:3px;
+}
+
+.created-by{
+    color:#ccc;
+    margin:0 0 8px;
+}
+
+.subtitle{
+    color:#ccc;
+}
+
+/* =========================================================
+   PANELS
+========================================================= */
+
+.panel{
+    max-width:900px;
+    margin:25px auto;
+    padding:24px;
+    border-radius:20px;
+    background:linear-gradient(145deg,#3b3e48,#25272d);
+    box-shadow:0 15px 40px rgba(0,0,0,.35);
+}
+
+.panel h2{
+    margin-top:0;
+}
+
+/* =========================================================
+   ONLINE PLAYER DETAILS
+========================================================= */
+
+.online-player-box{
+    max-width:500px;
+    margin:20px auto;
+    padding:20px;
+    border-radius:16px;
+    background:rgba(0,0,0,.22);
+}
+
+.online-player-box h3{
+    margin-top:0;
+}
+
+.online-name-input{
+    width:100%;
+    padding:13px;
+    border:0;
+    border-radius:9px;
+    font-size:17px;
+}
+
+.online-colours{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:13px;
+    margin-top:15px;
+}
+
+.online-colour-button{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    border:3px solid transparent;
+    cursor:pointer;
+}
+
+.online-colour-button.selected{
+    border-color:white;
+    box-shadow:
+        0 0 0 3px #222,
+        0 0 0 5px white;
+}
+
+.colour-red{
+    background:#ed1c24;
+}
+
+.colour-green{
+    background:#009b32;
+}
+
+.colour-yellow{
+    background:#ffd800;
+}
+
+.colour-blue{
+    background:#0799df;
+}
+
+/* =========================================================
+   ONLINE BUTTONS
+========================================================= */
+
+.online-buttons{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+.main-button,
+.game-button{
+    border:0;
+    border-radius:12px;
+    padding:14px 22px;
+    font-size:16px;
+    font-weight:bold;
+    transition:.2s;
+    background:white;
+    color:#222;
+}
+
+.main-button:hover,
+.game-button:hover{
+    transform:translateY(-2px);
+}
+
+.online-status{
+    min-height:25px;
+    margin-top:15px;
+    color:#ddd;
+    font-weight:bold;
+}
+
+.invite-box{
+    display:none;
+    margin-top:18px;
+}
+
+.invite-box input{
+    width:min(100%,750px);
+    padding:13px;
+    border:0;
+    border-radius:8px;
+    font-size:14px;
+}
+
+.lobby-info{
+    display:none;
+    margin-top:18px;
+    padding:18px;
+    border-radius:12px;
+    background:rgba(0,0,0,.22);
+}
+
+.lobby-count{
+    font-size:25px;
+    font-weight:bold;
+}
+
+.lobby-players{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:12px;
+}
+
+.lobby-player{
+    padding:9px 14px;
+    border-radius:20px;
+    background:rgba(255,255,255,.12);
+}
+
+/* =========================================================
+   PLAYER COUNT
+========================================================= */
+
+.player-count{
+    margin:25px auto;
+}
+
+.count-controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:20px;
+}
+
+.count-button{
+    width:52px;
+    height:52px;
+    border:0;
+    border-radius:50%;
+    background:white;
+    color:#222;
+    font-size:30px;
+    font-weight:bold;
+}
+
+#playerCount{
+    min-width:60px;
+    font-size:36px;
+    font-weight:bold;
+}
+
+/* =========================================================
+   LOCAL PLAYER SETUP
+========================================================= */
+
+#localSection{
+    margin-top:35px;
+}
+
+.player-setup{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+    max-width:850px;
+    margin:25px auto;
+}
+
+.player-card{
+    padding:20px;
+    border-radius:18px;
+    background:linear-gradient(145deg,#393b43,#282a30);
+    border:3px solid transparent;
+}
+
+.player-card.red{
+    border-color:#ed1c24;
+}
+
+.player-card.green{
+    border-color:#009b32;
+}
+
+.player-card.yellow{
+    border-color:#ffd800;
+}
+
+.player-card.blue{
+    border-color:#0799df;
+}
+
+.player-input{
+    width:100%;
+    padding:12px;
+    border:0;
+    border-radius:8px;
+    font-size:16px;
+}
+
+.colour-options{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:15px;
+}
+
+.colour-button{
+    width:42px;
+    height:42px;
+    border:3px solid transparent;
+    border-radius:50%;
+}
+
+.colour-button.selected{
+    border-color:white;
+    box-shadow:
+        0 0 0 3px #222,
+        0 0 0 5px white;
+}
+
+/* =========================================================
+   GAME
+========================================================= */
+
+#gameScreen{
+    display:none;
+    padding:15px 10px 40px;
+}
+
+#gameScreen h1{
+    margin:5px 0;
+}
+
+#status{
+    min-height:32px;
+    margin:10px auto;
+    max-width:900px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.connection-status{
+    display:inline-block;
+    margin:5px;
+    padding:7px 14px;
+    border-radius:20px;
+    background:#555;
+}
+
+.connection-status.online{
+    background:#236b34;
+}
+
+/* =========================================================
+   PLAYERS
+========================================================= */
+
+.players{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:10px;
+    max-width:900px;
+    margin:15px auto;
+}
+
+.player{
+    padding:11px 16px;
+    border-radius:10px;
+    background:#30323a;
+    border:2px solid transparent;
+}
+
+.player.active{
+    outline:3px solid white;
+    transform:scale(1.05);
+}
+
+/* =========================================================
+   DICE
+========================================================= */
+
+.game-controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin:15px;
+}
+
+.dice-area{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+}
+
+.dice{
+    width:78px;
+    height:78px;
+    display:grid;
+    place-items:center;
+    border-radius:16px;
+    background:white;
+    color:#111;
+    font-size:52px;
+    box-shadow:0 8px 20px rgba(0,0,0,.4);
+}
+
+#diceInfo{
+    min-height:20px;
+    font-size:14px;
+    font-weight:bold;
+    color:#eee;
+}
+
+.dice.rolling{
+    animation:diceRoll .32s linear;
+}
+
+@keyframes diceRoll{
+    from{
+        transform:rotate(0deg) scale(1);
+    }
+
+    to{
+        transform:rotate(360deg) scale(1.08);
+    }
+}
+
+/* =========================================================
+   BOARD
+========================================================= */
+
+.board-wrapper{
+    display:flex;
+    justify-content:center;
+    margin:20px auto;
+}
+
+.board{
+    position:relative;
+    width:min(94vw,760px);
+    aspect-ratio:1;
+    background:white;
+    border:5px solid #111;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);
+}
+
+/* =========================================================
+   BASES
+========================================================= */
+
+.base{
+    position:absolute;
+    width:40%;
+    height:40%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:1;
+}
+
+.base.red{
+    left:0;
+    top:0;
+    background:#ed1c24;
+}
+
+.base.green{
+    right:0;
+    top:0;
+    background:#009b32;
+}
+
+.base.yellow{
+    right:0;
+    bottom:0;
+    background:#ffd800;
+}
+
+.base.blue{
+    left:0;
+    bottom:0;
+    background:#0799df;
+}
+
+.yard{
+    width:67%;
+    height:67%;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:1fr 1fr;
+    gap:12%;
+    padding:12%;
+    background:white;
+    border:2px solid #111;
+}
+
+.base-spot{
+    border-radius:50%;
+    border:2px solid #111;
+}
+
+.base.red .base-spot{
+    background:#ed1c24;
+}
+
+.base.green .base-spot{
+    background:#009b32;
+}
+
+.base.yellow .base-spot{
+    background:#ffd800;
+}
+
+.base.blue .base-spot{
+    background:#0799df;
+}
+
+/* =========================================================
+   TRACK
+========================================================= */
+
+.board-cell{
+    position:absolute;
+    width:6.6666667%;
+    height:6.6666667%;
+    display:grid;
+    place-items:center;
+    background:#fff;
+    border:1px solid #222;
+    color:#111;
+    z-index:4;
+}
+
+.board-cell.start.red{
+    background:#ed1c24;
+}
+
+.board-cell.start.green{
+    background:#009b32;
+}
+
+.board-cell.start.yellow{
+    background:#ffd800;
+}
+
+.board-cell.start.blue{
+    background:#0799df;
+}
+
+/* =========================================================
+   STARS
+========================================================= */
+
+.board-cell.star{
+    font-size:clamp(17px,3vw,31px);
+    font-weight:bold;
+}
+
+.board-cell.star.red{
+    color:#ed1c24;
+}
+
+.board-cell.star.green{
+    color:#009b32;
+}
+
+.board-cell.star.yellow{
+    color:#ffd800;
+    text-shadow:
+        -1px -1px #111,
+        1px -1px #111,
+        -1px 1px #111,
+        1px 1px #111;
+}
+
+.board-cell.star.blue{
+    color:#0799df;
+}
+
+/* =========================================================
+   ARROWS
+========================================================= */
+
+.board-cell.arrow{
+    font-size:clamp(17px,3vw,31px);
+    font-weight:900;
+}
+
+.board-cell.arrow.red{
+    color:#ed1c24;
+}
+
+.board-cell.arrow.green{
+    color:#009b32;
+}
+
+.board-cell.arrow.yellow{
+    color:#ffd800;
+    text-shadow:
+        -1px -1px #111,
+        1px -1px #111,
+        -1px 1px #111,
+        1px 1px #111;
+}
+
+.board-cell.arrow.blue{
+    color:#0799df;
+}
+
+/* =========================================================
+   HOME LANES
+========================================================= */
+
+.home-lane{
+    position:absolute;
+    width:6.6666667%;
+    height:6.6666667%;
+    border:1px solid #222;
+    z-index:5;
+}
+
+.home-lane.red{
+    background:#ed1c24;
+}
+
+.home-lane.green{
+    background:#009b32;
+}
+
+.home-lane.yellow{
+    background:#ffd800;
+}
+
+.home-lane.blue{
+    background:#0799df;
+}
+
+/* =========================================================
+   CENTRE
+========================================================= */
+
+.center{
+    position:absolute;
+    left:40%;
+    top:40%;
+    width:20%;
+    height:20%;
+    overflow:hidden;
+    border:1px solid #111;
+    background:white;
+    z-index:8;
+}
+
+.center-piece{
+    position:absolute;
+    inset:0;
+}
+
+.center-piece.red{
+    background:#ed1c24;
+    clip-path:polygon(0 0,50% 50%,0 100%);
+}
+
+.center-piece.green{
+    background:#009b32;
+    clip-path:polygon(0 0,100% 0,50% 50%);
+}
+
+.center-piece.yellow{
+    background:#ffd800;
+    clip-path:polygon(100% 0,100% 100%,50% 50%);
+}
+
+.center-piece.blue{
+    background:#0799df;
+    clip-path:polygon(0 100%,100% 100%,50% 50%);
+}
+
+/* =========================================================
+   TOKENS
+========================================================= */
+
+.token{
+    position:absolute;
+    width:5.4%;
+    height:5.4%;
+    min-width:17px;
+    min-height:17px;
+    border-radius:50%;
+    border:3px solid white;
+    outline:1px solid #111;
+    box-shadow:0 3px 7px rgba(0,0,0,.6);
+    z-index:30;
+    cursor:pointer;
+    transition:
+        left .22s,
+        top .22s,
+        transform .2s;
+    transform:scale(var(--stack-scale,1));
+}
+
+.token.red{
+    background:#ed1c24;
+}
+
+.token.green{
+    background:#009b32;
+}
+
+.token.yellow{
+    background:#ffd800;
+}
+
+.token.blue{
+    background:#0799df;
+}
+
+.token.movable{
+    animation:pulse .65s infinite alternate;
+    box-shadow:
+        0 0 0 4px white,
+        0 0 17px white;
+}
+
+@keyframes pulse{
+    from{
+        transform:scale(var(--stack-scale,1));
+    }
+
+    to{
+        transform:scale(calc(var(--stack-scale,1) * 1.16));
+    }
+}
+
+.local-player-count-button.selected{
+    background:#ffd800;
+    color:#111;
+    box-shadow:0 0 0 3px rgba(255,216,0,.3);
+}
+
+/* =========================================================
+   RULES
+========================================================= */
+
+.rules{
+    width:min(850px,92vw);
+    margin:20px auto;
+    padding:20px;
+    border-radius:15px;
+    background:#2d2f36;
+    text-align:left;
+}
+
+.rules li{
+    margin:9px 0;
+    line-height:1.4;
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width:650px){
+
+    .player-setup{
+        grid-template-columns:1fr;
+    }
+
+    .board{
+        width:96vw;
+        border-width:3px;
+    }
+
+    .dice{
+        width:65px;
+        height:65px;
+        font-size:43px;
+    }
+
+    .game-button{
+        padding:12px 17px;
+    }
+
+    .token{
+        border-width:2px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =======================================================
+     SETUP
+======================================================= -->
+
+<div id="setupScreen">
+
+    <h1>🎲 LUDO</h1>
+
+    <p class="created-by">
+        Created by <strong>Aarim Rana</strong>
+    </p>
+
+    <p class="subtitle">
+        Local & Online Multiplayer
+    </p>
+
+    <!-- ===================================================
+         ONLINE
+    ==================================================== -->
+
+    <div class="panel" id="onlinePanel">
+
+        <h2>🌐 Online Multiplayer</h2>
+
+        <p id="onlineHelp">
+            Choose the number of players, enter your own name,
+            then create an online game.
+        </p>
+
+        <!-- YOUR OWN ONLINE DETAILS -->
+
+        <div class="online-player-box">
+
+            <h3 id="onlinePlayerHeading">
+                👤 Your Player
+            </h3>
+
+            <input
+                id="onlineName"
+                class="online-name-input"
+                maxlength="20"
+                placeholder="Enter your name">
+
+            <p>
+                Choose your colour
+            </p>
+
+            <div
+                id="onlineColours"
+                class="online-colours">
+
+                <button
+                    type="button"
+                    class="online-colour-button colour-red selected"
+                    data-colour="red">
+                </button>
+
+                <button
+                    type="button"
+                    class="online-colour-button colour-green"
+                    data-colour="green">
+                </button>
+
+                <button
+                    type="button"
+                    class="online-colour-button colour-yellow"
+                    data-colour="yellow">
+                </button>
+
+                <button
+                    type="button"
+                    class="online-colour-button colour-blue"
+                    data-colour="blue">
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- ONLINE PLAYER COUNT -->
+
+        <div
+            id="onlinePlayerCountSection"
+            class="player-count">
+
+            <h3>Number of Players</h3>
+
+            <div class="count-controls">
+
+                <button
+                    id="minusPlayers"
+                    class="count-button">
+                    −
+                </button>
+
+                <span id="playerCount">
+                    2
+                </span>
+
+                <button
+                    id="plusPlayers"
+                    class="count-button">
+                    +
+                </button>
+
+            </div>
+
+            <p>
+                Choose between 2 and 4 players.
+            </p>
+
+        </div>
+
+        <div class="online-buttons">
+
+            <button
+                id="hostOnline"
+                class="main-button">
+                🎮 CREATE ONLINE GAME
+            </button>
+
+            <button
+                id="copyInvite"
+                class="main-button"
+                style="display:none">
+                📋 COPY INVITE LINK
+            </button>
+
+            <button
+                id="whatsappInvite"
+                class="main-button"
+                style="display:none">
+                📱 INVITE ON WHATSAPP
+            </button>
+
+        </div>
+
+        <div
+            id="onlineStatus"
+            class="online-status">
+            Online game ready.
+        </div>
+
+        <div
+            id="inviteBox"
+            class="invite-box">
+
+            <input
+                id="inviteLink"
+                readonly>
+
+        </div>
+
+        <div
+            id="lobbyInfo"
+            class="lobby-info">
+
+            <div>
+                Players:
+                <span
+                    id="lobbyCount"
+                    class="lobby-count">
+                    0/2
+                </span>
+            </div>
+
+            <div
+                id="lobbyPlayers"
+                class="lobby-players">
+            </div>
+
+        </div>
+
+        <button
+            id="startOnlineGame"
+            class="main-button"
+            style="display:none;margin-top:15px">
+
+            ▶ START ONLINE GAME
+
+        </button>
+
+    </div>
+
+    <!-- ===================================================
+         LOCAL GAME
+    ==================================================== -->
+
+    <div id="localSection">
+
+        <h2>💻 Local Multiplayer</h2>
+
+        <p>
+            Players sharing this device can enter their names below.
+        </p>
+
+        <div class="player-count">
+
+            <h3>Local Players</h3>
+
+            <div class="count-controls">
+
+                <button type="button"
+                    class="count-button local-player-count-button selected"
+                    data-count="2">2 Players</button>
+
+                <button type="button"
+                    class="count-button local-player-count-button"
+                    data-count="3">3 Players</button>
+
+                <button type="button"
+                    class="count-button local-player-count-button"
+                    data-count="4">4 Players</button>
+
+            </div>
+
+        </div>
+
+        <div
+            id="playerSetup"
+            class="player-setup">
+        </div>
+
+        <button
+            id="startGame"
+            class="main-button">
+            ▶ START LOCAL GAME
+        </button>
+
+    </div>
+
+    <!-- ===================================================
+         RULES
+    ==================================================== -->
+
+    <div class="rules">
+
+        <h2>🎲 How to Play Ludo</h2>
+
+        <ul>
+
+            <li>
+                Each player has four tokens of their own colour.
+            </li>
+
+            <li>
+                Every player enters their own player name.
+            </li>
+
+            <li>
+                All four tokens begin inside the player's coloured base.
+            </li>
+
+            <li>
+                Players take turns rolling the dice.
+            </li>
+
+            <li>
+                You must roll a 6 to bring a token out of base.
+            </li>
+
+            <li>
+                A token leaving base is placed on its coloured starting square.
+            </li>
+
+            <li>
+                Tokens travel clockwise around the main track.
+            </li>
+
+            <li>
+                Move one token by the collected total after all bonus rolls finish.
+            </li>
+
+            <li>
+                Rolling a 6 gives another roll before any token is moved.
+            </li>
+
+            <li>
+                Three consecutive 6s forfeit the entire turn without moving a token.
+            </li>
+
+            <li>
+                Tokens sharing a square are displayed together so every player can see them.
+            </li>
+
+            <li>
+                If multiple tokens can move, choose one of the highlighted tokens.
+            </li>
+
+            <li>
+                Landing on an opponent's token on a normal square captures it.
+            </li>
+
+            <li>
+                A captured token returns immediately to its coloured base.
+            </li>
+
+            <li>
+                The captured token needs another 6 to leave its base again.
+            </li>
+
+            <li>
+                Capturing an opponent gives another roll.
+            </li>
+
+            <li>
+                Coloured starting squares are safe.
+            </li>
+
+            <li>
+                Squares marked with ★ are safe.
+            </li>
+
+            <li>
+                Tokens on safe squares cannot be captured.
+            </li>
+
+            <li>
+                After completing the main track, a token enters its own coloured home lane.
+            </li>
+
+            <li>
+                A player cannot enter another colour's home lane.
+            </li>
+
+            <li>
+                An exact dice roll is required to reach the final home position.
+            </li>
+
+            <li>
+                A token that reaches home cannot be captured or moved again.
+            </li>
+
+            <li>
+                The first player to get all four tokens home wins.
+            </li>
+
+            <li>
+                Online mode uses the host as the official game authority, so all players see the same dice rolls, moves, captures and token positions.
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>
+
+<!-- =======================================================
+     GAME
+======================================================= -->
+
+<div id="gameScreen">
+
+    <h1>🎲 LUDO</h1>
+
+    <div
+        id="connectionStatus"
+        class="connection-status">
+        💻 Local Game
+    </div>
+
+    <div id="status"></div>
+
+    <div
+        id="players"
+        class="players">
+    </div>
+
+    <div class="game-controls">
+
+        <div class="dice-area">
+
+            <div
+                id="dice"
+                class="dice">
+                🎲
+            </div>
+
+            <div id="diceInfo">
+                No roll yet
+            </div>
+
+        </div>
+
+        <button
+            id="roll"
+            class="game-button">
+            🎲 ROLL DICE
+        </button>
+
+        <button
+            id="reset"
+            class="game-button">
+            🔄 RESET
+        </button>
+
+        <button
+            id="newGame"
+            class="game-button">
+            🏠 NEW GAME
+        </button>
+
+    </div>
+
+    <div class="board-wrapper">
+
+        <div
+            id="board"
+            class="board">
+
+            <!-- RED -->
+
+            <div class="base red">
+                <div class="yard">
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                </div>
+            </div>
+
+            <!-- GREEN -->
+
+            <div class="base green">
+                <div class="yard">
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                </div>
+            </div>
+
+            <!-- YELLOW -->
+
+            <div class="base yellow">
+                <div class="yard">
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                </div>
+            </div>
+
+            <!-- BLUE -->
+
+            <div class="base blue">
+                <div class="yard">
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                    <div class="base-spot"></div>
+                </div>
+            </div>
+
+            <!-- CENTRE -->
+
+            <div class="center">
+
+                <div class="center-piece red"></div>
+
+                <div class="center-piece green"></div>
+
+                <div class="center-piece yellow"></div>
+
+                <div class="center-piece blue"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
+const COLOURS=[
+    "red",
+    "green",
+    "yellow",
+    "blue"
+];
+
+
+/*
+   Proper 52-square track
+*/
+
+const TRACK=[
+
+    [6,1],
+    [6,2],
+    [6,3],
+    [6,4],
+    [6,5],
+
+    [5,6],
+    [4,6],
+    [3,6],
+    [2,6],
+    [1,6],
+    [0,6],
+
+    [0,7],
+    [0,8],
+
+    [1,8],
+    [2,8],
+    [3,8],
+    [4,8],
+    [5,8],
+
+    [6,9],
+    [6,10],
+    [6,11],
+    [6,12],
+    [6,13],
+    [6,14],
+
+    [7,14],
+    [8,14],
+
+    [8,13],
+    [8,12],
+    [8,11],
+    [8,10],
+    [8,9],
+
+    [9,8],
+    [10,8],
+    [11,8],
+    [12,8],
+    [13,8],
+    [14,8],
+
+    [14,7],
+    [14,6],
+
+    [13,6],
+    [12,6],
+    [11,6],
+    [10,6],
+    [9,6],
+
+    [8,5],
+    [8,4],
+    [8,3],
+    [8,2],
+    [8,1],
+    [8,0],
+
+    [7,0],
+    [6,0]
+
+];
+
+
+const START_POSITIONS={
+
+    red:0,
+
+    green:13,
+
+    yellow:26,
+
+    blue:39
+
+};
+
+
+const START_SAFE_POSITIONS=[
+    0,
+    13,
+    26,
+    39
+];
+
+
+const STAR_SAFE_POSITIONS=[
+    8,
+    21,
+    34,
+    47
+];
+
+
+const SAFE_POSITIONS=[
+    ...START_SAFE_POSITIONS,
+    ...STAR_SAFE_POSITIONS
+];
+
+
+const STAR_COLOURS={
+
+    8:"red",
+
+    21:"green",
+
+    34:"yellow",
+
+    47:"blue"
+
+};
+
+
+const HOME_LANES={
+
+    red:[
+        [7,1],
+        [7,2],
+        [7,3],
+        [7,4],
+        [7,5]
+    ],
+
+    green:[
+        [1,7],
+        [2,7],
+        [3,7],
+        [4,7],
+        [5,7]
+    ],
+
+    yellow:[
+        [7,13],
+        [7,12],
+        [7,11],
+        [7,10],
+        [7,9]
+    ],
+
+    blue:[
+        [13,7],
+        [12,7],
+        [11,7],
+        [10,7],
+        [9,7]
+    ]
+
+};
+
+
+const ARROWS=[
+
+    {
+        row:7,
+        col:0,
+        colour:"red",
+        symbol:"➜"
+    },
+
+    {
+        row:0,
+        col:7,
+        colour:"green",
+        symbol:"⬇"
+    },
+
+    {
+        row:7,
+        col:14,
+        colour:"yellow",
+        symbol:"⬅"
+    },
+
+    {
+        row:14,
+        col:7,
+        colour:"blue",
+        symbol:"⬆"
+    }
+
+];
+
+
+const BASE_POSITIONS={
+
+    red:[
+        [14,14],
+        [27,14],
+        [14,27],
+        [27,27]
+    ],
+
+    green:[
+        [73,14],
+        [86,14],
+        [73,27],
+        [86,27]
+    ],
+
+    yellow:[
+        [73,73],
+        [86,73],
+        [73,86],
+        [86,86]
+    ],
+
+    blue:[
+        [14,73],
+        [27,73],
+        [14,86],
+        [27,86]
+    ]
+
+};
+
+
+const FINISHED_POSITIONS={
+
+    red:[
+        [44,47],
+        [46,50],
+        [44,53],
+        [47,50]
+    ],
+
+    green:[
+        [47,44],
+        [50,46],
+        [53,44],
+        [50,47]
+    ],
+
+    yellow:[
+        [56,47],
+        [54,50],
+        [56,53],
+        [53,50]
+    ],
+
+    blue:[
+        [47,56],
+        [50,54],
+        [53,56],
+        [50,53]
+    ]
+
+};
+
+
+/* =========================================================
+   GAME STATE
+========================================================= */
+
+let numberOfPlayers=2;
+
+let players=[];
+
+let currentPlayer=0;
+
+let diceValue=0;
+
+let lastDiceValue=0;
+
+let lastRollPlayer=-1;
+
+let diceRolled=false;
+
+let rollingAnimation=false;
+
+let gameFinished=false;
+
+let consecutiveSixes=0;
+
+/* Total movement collected while bonus rolls are being completed. */
+let turnRollTotal=0;
+
+let lastActionMessage="";
+
+let rollId=0;
+
+
+/* =========================================================
+   ONLINE STATE
+========================================================= */
+
+let onlineMode=false;
+
+let isHost=false;
+
+let onlineStarted=false;
+
+let peer=null;
+
+let hostPeerId=null;
+
+let myPeerId=null;
+
+let myPlayerIndex=-1;
+
+let hostConnection=null;
+
+let lastReceivedRollId=0;
+
+let selectedOnlineColour="red";
+
+const connections={};
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function escapeHtml(value){
+
+    return String(value)
+
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+
+}
+
+
+function colourEmoji(colour){
+
+    return {
+
+        red:"🔴",
+        green:"🟢",
+        yellow:"🟡",
+        blue:"🔵"
+
+    }[colour] || "";
+
+}
+
+
+function diceFace(number){
+
+    return {
+
+        1:"⚀",
+        2:"⚁",
+        3:"⚂",
+        4:"⚃",
+        5:"⚄",
+        6:"⚅"
+
+    }[number] || "🎲";
+
+}
+
+
+function setStatus(message){
+
+    document
+        .getElementById("status")
+        .textContent=message;
+
+}
+
+
+function setOnlineStatus(message){
+
+    document
+        .getElementById("onlineStatus")
+        .textContent=message;
+
+}
+
+
+function getConnectedCount(){
+
+    return players
+
+        .slice(0,numberOfPlayers)
+
+        .filter(
+            player=>player.connected
+        )
+
+        .length;
+
+}
+
+
+/* =========================================================
+   ONLINE COLOUR
+========================================================= */
+
+document
+    .querySelectorAll(
+        ".online-colour-button"
+    )
+    .forEach(button=>{
+
+        button.addEventListener(
+            "click",
+            ()=>{
+
+                if(peer){
+                    return;
+                }
+
+
+                selectedOnlineColour=
+                    button.dataset.colour;
+
+
+                document
+                    .querySelectorAll(
+                        ".online-colour-button"
+                    )
+                    .forEach(other=>{
+
+                        other.classList.remove(
+                            "selected"
+                        );
+
+                    });
+
+
+                button.classList.add(
+                    "selected"
+                );
+
+            }
+        );
+
+    });
+
+
+function setSelectedOnlineColour(
+    colour
+){
+
+    selectedOnlineColour=
+        colour;
+
+
+    document
+        .querySelectorAll(
+            ".online-colour-button"
+        )
+        .forEach(button=>{
+
+            button.classList.toggle(
+                "selected",
+                button.dataset.colour===
+                colour
+            );
+
+        });
+
+}
+
+
+/* =========================================================
+   DICE DISPLAY
+========================================================= */
+
+function displayDice(){
+
+    const dice=
+        document.getElementById(
+            "dice"
+        );
+
+
+    const info=
+        document.getElementById(
+            "diceInfo"
+        );
+
+
+    if(lastDiceValue){
+
+        dice.textContent=
+            diceFace(
+                lastDiceValue
+            );
+
+
+        if(
+            lastRollPlayer>=0 &&
+            players[lastRollPlayer]
+        ){
+
+            info.textContent=
+
+                players[
+                    lastRollPlayer
+                ].name+
+
+                " rolled "+
+
+                lastDiceValue;
+
+        }else{
+
+            info.textContent=
+
+                "Rolled "+
+
+                lastDiceValue;
+
+        }
+
+    }else{
+
+        dice.textContent="🎲";
+
+        info.textContent=
+            "No roll yet";
+
+    }
+
+}
+
+
+/* =========================================================
+   DEFAULT PLAYERS
+========================================================= */
+
+function createDefaultPlayers(){
+
+    players=[];
+
+
+    for(let i=0;i<4;i++){
+
+        const colour=
+            COLOURS[i];
+
+
+        players.push({
+
+            id:i,
+
+            name:
+                "Player "+
+                (i+1),
+
+            colour:colour,
+
+            start:
+                START_POSITIONS[colour],
+
+            tokens:[
+                -1,
+                -1,
+                -1,
+                -1
+            ],
+
+            connected:false,
+
+            peerId:null
+
+        });
+
+    }
+
+
+    if(!onlineMode){
+
+        for(
+            let i=0;
+            i<numberOfPlayers;
+            i++
+        ){
+
+            players[i].connected=
+                true;
+
+        }
+
+    }
+
+}
+
+
+createDefaultPlayers();
+
+
+/* =========================================================
+   LOCAL PLAYER SETUP
+========================================================= */
+
+function createPlayerSetup(){
+
+    const container=
+        document.getElementById(
+            "playerSetup"
+        );
+
+
+    container.innerHTML="";
+
+
+    for(
+        let i=0;
+        i<numberOfPlayers;
+        i++
+    ){
+
+        const player=
+            players[i];
+
+
+        const card=
+            document.createElement(
+                "div"
+            );
+
+
+        card.className=
+            "player-card "+
+            player.colour;
+
+
+        card.innerHTML=`
+
+            <h2>
+                Player ${i+1}
+            </h2>
+
+            <input
+                id="name${i}"
+                class="player-input"
+                maxlength="20"
+                value="${escapeHtml(player.name)}"
+                placeholder="Enter player name">
+
+            <p>
+                Choose colour
+            </p>
+
+            <div class="colour-options">
+
+                ${COLOURS.map(colour=>`
+
+                    <button
+                        type="button"
+                        class="
+                            colour-button
+                            colour-${colour}
+                            ${
+                                player.colour===colour
+                                ? "selected"
+                                : ""
+                            }
+                        "
+                        data-player="${i}"
+                        data-colour="${colour}">
+                    </button>
+
+                `).join("")}
+
+            </div>
+
+        `;
+
+
+        container.appendChild(
+            card
+        );
+
+    }
+
+
+    document
+        .querySelectorAll(
+            ".colour-button"
+        )
+        .forEach(button=>{
+
+            button.addEventListener(
+                "click",
+                selectLocalColour
+            );
+
+        });
+
+}
+
+
+/* =========================================================
+   LOCAL COLOUR
+========================================================= */
+
+function selectLocalColour(event){
+
+    if(onlineMode){
+        return;
+    }
+
+
+    const button=
+        event.currentTarget;
+
+
+    const playerIndex=
+        Number(
+            button.dataset.player
+        );
+
+
+    const colour=
+        button.dataset.colour;
+
+
+    const used=
+        players.some(
+            (
+                player,
+                index
+            )=>
+
+                index!==playerIndex &&
+
+                index<numberOfPlayers &&
+
+                player.colour===colour
+        );
+
+
+    if(used){
+
+        alert(
+            "That colour is already selected."
+        );
+
+        return;
+
+    }
+
+
+    players[
+        playerIndex
+    ].colour=
+        colour;
+
+
+    players[
+        playerIndex
+    ].start=
+        START_POSITIONS[
+            colour
+        ];
+
+
+    createPlayerSetup();
+
+}
+
+
+/* =========================================================
+   PLAYER COUNT
+========================================================= */
+
+document
+    .querySelectorAll(
+        ".local-player-count-button"
+    )
+    .forEach(button=>{
+
+        button.addEventListener(
+            "click",
+            ()=>{
+
+                if(peer || onlineMode){
+                    return;
+                }
+
+
+                saveLocalNames();
+
+
+                numberOfPlayers=
+                    Number(button.dataset.count);
+
+
+                ensureLocalPlayerColours();
+
+                updatePlayerCount();
+
+                createPlayerSetup();
+
+                updateLobby();
+
+            }
+        );
+
+    });
+
+document
+    .getElementById(
+        "plusPlayers"
+    )
+    .addEventListener(
+        "click",
+        ()=>{
+
+            if(numberOfPlayers>=4){
+                return;
+            }
+
+
+            if(peer || onlineMode){
+                return;
+            }
+
+
+            saveLocalNames();
+
+
+            numberOfPlayers++;
+
+
+            ensureLocalPlayerColours();
+
+
+            updatePlayerCount();
+
+            createPlayerSetup();
+
+            updateLobby();
+
+        }
+    );
+
+
+document
+    .getElementById(
+        "minusPlayers"
+    )
+    .addEventListener(
+        "click",
+        ()=>{
+
+            if(numberOfPlayers<=2){
+                return;
+            }
+
+
+            if(peer || onlineMode){
+                return;
+            }
+
+
+            saveLocalNames();
+
+
+            numberOfPlayers--;
+
+
+            updatePlayerCount();
+
+            createPlayerSetup();
+
+            updateLobby();
+
+        }
+    );
+
+
+function saveLocalNames(){
+
+    for(
+        let i=0;
+        i<numberOfPlayers;
+        i++
+    ){
+
+        const input=
+            document.getElementById(
+                "name"+i
+            );
+
+
+        if(input){
+
+            players[i].name=
+                input.value.trim() ||
+                "Player "+(i+1);
+
+        }
+
+    }
+
+}
+
+
+function ensureLocalPlayerColours(){
+
+    const used=[];
+
+
+    for(
+        let i=0;
+        i<numberOfPlayers;
+        i++
+    ){
+
+        let colour=
+            players[i]?.colour;
+
+
+        if(
+            !COLOURS.includes(colour) ||
+            used.includes(colour)
+        ){
+
+            colour=
+                COLOURS.find(
+                    item=>
+                        !used.includes(item)
+                );
+
+        }
+
+
+        players[i].colour=
+            colour;
+
+
+        players[i].start=
+            START_POSITIONS[colour];
+
+
+        used.push(colour);
+
+    }
+
+}
+
+
+function updatePlayerCount(){
+
+    document
+        .getElementById(
+            "playerCount"
+        )
+        .textContent=
+            numberOfPlayers;
+
+
+    document
+        .querySelectorAll(
+            ".local-player-count-button"
+        )
+        .forEach(button=>{
+
+            button.classList.toggle(
+                "selected",
+                Number(button.dataset.count)===numberOfPlayers
+            );
+
+            button.disabled=
+                Boolean(peer || onlineMode);
+
+        });
+
+}
+
+
+/* =========================================================
+   BOARD
+========================================================= */
+
+function buildBoard(){
+
+    const board=
+        document.getElementById(
+            "board"
+        );
+
+
+    board
+        .querySelectorAll(
+            ".board-cell,.home-lane"
+        )
+        .forEach(
+            element=>element.remove()
+        );
+
+
+    TRACK.forEach(
+        (
+            coordinate,
+            index
+        )=>{
+
+            const cell=
+                document.createElement(
+                    "div"
+                );
+
+
+            cell.className=
+                "board-cell";
+
+
+            cell.dataset.trackIndex=
+                index;
+
+
+            cell.style.left=
+                (
+                    coordinate[1] /
+                    15 *
+                    100
+                )+"%";
+
+
+            cell.style.top=
+                (
+                    coordinate[0] /
+                    15 *
+                    100
+                )+"%";
+
+
+            const startColour=
+                Object.keys(
+                    START_POSITIONS
+                )
+                .find(
+                    colour=>
+                        START_POSITIONS[
+                            colour
+                        ]===index
+                );
+
+
+            if(startColour){
+
+                cell.classList.add(
+                    "start",
+                    startColour
+                );
+
+            }
+
+
+            if(
+                STAR_SAFE_POSITIONS
+                    .includes(index)
+            ){
+
+                const starColour=
+                    STAR_COLOURS[index];
+
+
+                cell.classList.add(
+                    "star",
+                    starColour
+                );
+
+
+                cell.textContent=
+                    "★";
+
+            }
+
+
+            board.appendChild(
+                cell
+            );
+
+        }
+    );
+
+
+    Object.entries(
+        HOME_LANES
+    )
+    .forEach(
+        (
+            [
+                colour,
+                lane
+            ]
+        )=>{
+
+            lane.forEach(
+                coordinate=>{
+
+                    const cell=
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    cell.className=
+                        "home-lane "+
+                        colour;
+
+
+                    cell.style.left=
+                        (
+                            coordinate[1] /
+                            15 *
+                            100
+                        )+"%";
+
+
+                    cell.style.top=
+                        (
+                            coordinate[0] /
+                            15 *
+                            100
+                        )+"%";
+
+
+                    board.appendChild(
+                        cell
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+    ARROWS.forEach(
+        arrow=>{
+
+            const cells=
+                board.querySelectorAll(
+                    ".board-cell"
+                );
+
+
+            for(
+                const cell
+                of cells
+            ){
+
+                const index=
+                    Number(
+                        cell.dataset.trackIndex
+                    );
+
+
+                const coordinate=
+                    TRACK[index];
+
+
+                if(
+                    coordinate[0]===
+                    arrow.row &&
+                    coordinate[1]===
+                    arrow.col
+                ){
+
+                    cell.classList.add(
+                        "arrow",
+                        arrow.colour
+                    );
+
+
+                    cell.textContent=
+                        arrow.symbol;
+
+
+                    break;
+
+                }
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   POSITION
+========================================================= */
+
+function coordinateToPercent(
+    row,
+    col
+){
+
+    return {
+
+        left:
+            (
+                (col+.5) /
+                15 *
+                100
+            ),
+
+        top:
+            (
+                (row+.5) /
+                15 *
+                100
+            )
+
+    };
+
+}
+
+
+function getTokenPosition(
+    playerIndex,
+    tokenIndex
+){
+
+    const player=
+        players[playerIndex];
+
+
+    const position=
+        player.tokens[
+            tokenIndex
+        ];
+
+
+    if(position===-1){
+
+        const pos=
+            BASE_POSITIONS[
+                player.colour
+            ][tokenIndex];
+
+
+        return {
+
+            left:pos[0],
+
+            top:pos[1]
+
+        };
+
+    }
+
+
+    if(position===57){
+
+        const pos=
+            FINISHED_POSITIONS[
+                player.colour
+            ][tokenIndex];
+
+
+        return {
+
+            left:pos[0],
+
+            top:pos[1]
+
+        };
+
+    }
+
+
+    if(position>=52){
+
+        const homeIndex=
+            position-52;
+
+
+        const coordinate=
+            HOME_LANES[
+                player.colour
+            ][homeIndex];
+
+
+        return coordinateToPercent(
+            coordinate[0],
+            coordinate[1]
+        );
+
+    }
+
+
+    const globalIndex=
+        (
+            player.start+
+            position
+        )%52;
+
+
+    const coordinate=
+        TRACK[globalIndex];
+
+
+    return coordinateToPercent(
+        coordinate[0],
+        coordinate[1]
+    );
+
+}
+
+
+/* =========================================================
+   TOKENS
+========================================================= */
+
+function createTokens(){
+
+    const board=
+        document.getElementById(
+            "board"
+        );
+
+
+    board
+        .querySelectorAll(
+            ".token"
+        )
+        .forEach(
+            token=>token.remove()
+        );
+
+
+    for(
+        let playerIndex=0;
+        playerIndex<numberOfPlayers;
+        playerIndex++
+    ){
+
+        const player=
+            players[playerIndex];
+
+
+        for(
+            let tokenIndex=0;
+            tokenIndex<4;
+            tokenIndex++
+        ){
+
+            const token=
+                document.createElement(
+                    "div"
+                );
+
+
+            token.className=
+                "token "+
+                player.colour;
+
+
+            token.dataset.player=
+                playerIndex;
+
+
+            token.dataset.token=
+                tokenIndex;
+
+
+            token.title=
+
+                player.name+
+                " - Token "+
+                (tokenIndex+1);
+
+
+            const position=
+                getTokenPosition(
+                    playerIndex,
+                    tokenIndex
+                );
+
+
+            let offsetX=0;
+
+            let offsetY=0;
+
+            let stackScale=1;
+
+
+            if(
+                player.tokens[tokenIndex]>=0 &&
+                player.tokens[tokenIndex]!==57
+            ){
+
+                /*
+                   Work out every token occupying this exact board square.
+                   The calculation uses only synchronized game state, so host
+                   and guests always draw the same stack in the same order.
+                */
+                const stack=[];
+
+                for(let p=0;p<numberOfPlayers;p++){
+                    for(let t=0;t<4;t++){
+                        const otherValue=players[p].tokens[t];
+
+                        if(otherValue<0 || otherValue===57){
+                            continue;
+                        }
+
+                        const otherPosition=getTokenPosition(p,t);
+
+                        if(
+                            Math.abs(otherPosition.left-position.left)<0.001 &&
+                            Math.abs(otherPosition.top-position.top)<0.001
+                        ){
+                            stack.push({playerIndex:p,tokenIndex:t});
+                        }
+                    }
+                }
+
+                const stackIndex=stack.findIndex(item=>
+                    item.playerIndex===playerIndex &&
+                    item.tokenIndex===tokenIndex
+                );
+
+                if(stack.length>1){
+                    const columns=Math.ceil(Math.sqrt(stack.length));
+                    const rows=Math.ceil(stack.length/columns);
+                    const column=stackIndex%columns;
+                    const row=Math.floor(stackIndex/columns);
+                    const spacing=stack.length<=4 ? 1.65 : 1.45;
+
+                    offsetX=(column-(columns-1)/2)*spacing;
+                    offsetY=(row-(rows-1)/2)*spacing;
+                    stackScale=stack.length<=2 ? .78 :
+                        stack.length<=4 ? .66 :
+                        Math.max(.38,1.42/Math.sqrt(stack.length));
+                }
+
+            }
+
+
+            token.style.setProperty(
+                "--stack-scale",
+                String(stackScale)
+            );
+
+
+            token.style.left=
+
+                `calc(${
+                    position.left+
+                    offsetX
+                }% - 2.7%)`;
+
+
+            token.style.top=
+
+                `calc(${
+                    position.top+
+                    offsetY
+                }% - 2.7%)`;
+
+
+            token.addEventListener(
+                "click",
+                ()=>{
+
+                    handleTokenClick(
+                        playerIndex,
+                        tokenIndex
+                    );
+
+                }
+            );
+
+
+            board.appendChild(
+                token
+            );
+
+        }
+
+    }
+
+
+    highlightMovableTokens();
+
+}
+
+
+/* =========================================================
+   MOVEMENT RULES
+========================================================= */
+
+function canMoveToken(
+    playerIndex,
+    tokenIndex,
+    dice
+){
+
+    const position=
+        players[
+            playerIndex
+        ].tokens[
+            tokenIndex
+        ];
+
+
+    if(position===57){
+
+        return false;
+
+    }
+
+
+    if(position===-1){
+
+        /* A collected bonus sequence contains at least one six. */
+        return consecutiveSixes>0 && dice>=6;
+
+    }
+
+
+    return (
+        position+dice<=57
+    );
+
+}
+
+
+function getPossibleMovesForPlayer(
+    playerIndex,
+    dice
+){
+
+    const possible=[];
+
+
+    for(
+        let tokenIndex=0;
+        tokenIndex<4;
+        tokenIndex++
+    ){
+
+        if(
+            canMoveToken(
+                playerIndex,
+                tokenIndex,
+                dice
+            )
+        ){
+
+            possible.push(
+                tokenIndex
+            );
+
+        }
+
+    }
+
+
+    return possible;
+
+}
+
+
+function getMovableTokens(){
+
+    if(
+        !diceRolled ||
+        gameFinished
+    ){
+
+        return [];
+
+    }
+
+
+    return getPossibleMovesForPlayer(
+        currentPlayer,
+        diceValue
+    );
+
+}
+
+
+/* =========================================================
+   HIGHLIGHT
+========================================================= */
+
+function highlightMovableTokens(){
+
+    const movable=
+        getMovableTokens();
+
+
+    document
+        .querySelectorAll(
+            ".token"
+        )
+        .forEach(
+            token=>{
+
+                token.classList.remove(
+                    "movable"
+                );
+
+
+                const playerIndex=
+                    Number(
+                        token.dataset.player
+                    );
+
+
+                const tokenIndex=
+                    Number(
+                        token.dataset.token
+                    );
+
+
+                if(
+                    playerIndex!==
+                    currentPlayer
+                ){
+
+                    return;
+
+                }
+
+
+                if(
+                    !movable.includes(
+                        tokenIndex
+                    )
+                ){
+
+                    return;
+
+                }
+
+
+                if(
+                    !onlineMode ||
+                    playerIndex===
+                    myPlayerIndex
+                ){
+
+                    token.classList.add(
+                        "movable"
+                    );
+
+                }
+
+            }
+        );
+
+}
+
+
+/* =========================================================
+   TOKEN CLICK
+========================================================= */
+
+function handleTokenClick(
+    playerIndex,
+    tokenIndex
+){
+
+    if(gameFinished){
+        return;
+    }
+
+
+    if(
+        playerIndex!==
+        currentPlayer
+    ){
+
+        return;
+
+    }
+
+
+    if(
+        !diceRolled ||
+        !canMoveToken(
+            playerIndex,
+            tokenIndex,
+            diceValue
+        )
+    ){
+
+        return;
+
+    }
+
+
+    if(onlineMode){
+
+        if(
+            playerIndex!==
+            myPlayerIndex
+        ){
+
+            return;
+
+        }
+
+
+        if(!isHost){
+
+            sendMoveRequest(
+                playerIndex,
+                tokenIndex
+            );
+
+
+            return;
+
+        }
+
+    }
+
+
+    moveToken(
+        playerIndex,
+        tokenIndex
+    );
+
+}
+
+
+/* =========================================================
+   MOVE TOKEN + CAPTURE
+========================================================= */
+
+function moveToken(
+    playerIndex,
+    tokenIndex
+){
+
+    if(
+        !diceRolled ||
+        !canMoveToken(
+            playerIndex,
+            tokenIndex,
+            diceValue
+        )
+    ){
+
+        return;
+
+    }
+
+
+    const player=
+        players[playerIndex];
+
+
+    const rolledValue=
+        diceValue;
+
+
+    let newPosition=
+        player.tokens[
+            tokenIndex
+        ];
+
+
+    if(newPosition===-1){
+
+        /* Six releases the token; remaining collected pips move it on. */
+        newPosition=Math.max(0,rolledValue-6);
+
+    }else{
+
+        newPosition+=
+            rolledValue;
+
+    }
+
+
+    player.tokens[
+        tokenIndex
+    ]=
+        newPosition;
+
+
+    /* =====================================================
+       CAPTURE
+    ===================================================== */
+
+    let captured=false;
+
+    const capturedNames=[];
+
+
+    if(
+        newPosition>=0 &&
+        newPosition<52
+    ){
+
+        const globalIndex=
+            (
+                player.start+
+                newPosition
+            )%52;
+
+
+        if(
+            !SAFE_POSITIONS.includes(
+                globalIndex
+            )
+        ){
+
+            for(
+                let opponentIndex=0;
+                opponentIndex<numberOfPlayers;
+                opponentIndex++
+            ){
+
+                if(
+                    opponentIndex===
+                    playerIndex
+                ){
+
+                    continue;
+
+                }
+
+
+                for(
+                    let opponentToken=0;
+                    opponentToken<4;
+                    opponentToken++
+                ){
+
+                    const opponentPosition=
+
+                        players[
+                            opponentIndex
+                        ].tokens[
+                            opponentToken
+                        ];
+
+
+                    if(
+                        opponentPosition>=0 &&
+                        opponentPosition<52
+                    ){
+
+                        const opponentGlobal=
+
+                            (
+                                players[
+                                    opponentIndex
+                                ].start+
+
+                                opponentPosition
+
+                            )%52;
+
+
+                        if(
+                            opponentGlobal===
+                            globalIndex
+                        ){
+
+                            /*
+                               ELIMINATED TOKEN
+                               RETURNS TO BASE.
+                            */
+
+                            players[
+                                opponentIndex
+                            ].tokens[
+                                opponentToken
+                            ]=-1;
+
+
+                            captured=true;
+
+
+                            capturedNames.push(
+                                players[
+                                    opponentIndex
+                                ].name
+                            );
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       WIN
+    ===================================================== */
+
+    if(
+        player.tokens.every(
+            position=>
+                position===57
+        )
+    ){
+
+        gameFinished=true;
+
+        diceRolled=false;
+
+        diceValue=0;
+
+        consecutiveSixes=0;
+
+        turnRollTotal=0;
+
+
+        lastActionMessage=
+
+            "🏆 "+
+
+            player.name+
+
+            " got all four tokens home and wins the game!";
+
+
+        setStatus(
+            lastActionMessage
+        );
+
+
+        createTokens();
+
+        updatePlayers();
+
+        updateRollButton();
+
+        displayDice();
+
+
+        if(
+            onlineMode &&
+            isHost
+        ){
+
+            broadcastState();
+
+        }
+
+
+        return;
+
+    }
+
+
+    diceRolled=false;
+
+    diceValue=0;
+
+    turnRollTotal=0;
+
+    consecutiveSixes=0;
+
+
+    /* =====================================================
+       CAPTURE BONUS
+    ===================================================== */
+
+    if(captured){
+
+        const names=[
+            ...new Set(
+                capturedNames
+            )
+        ];
+
+
+        lastActionMessage=
+
+            "💥 "+
+
+            player.name+
+
+            " captured "+
+
+            names.join(", ")+
+
+            "'s token! "+
+
+            player.name+
+
+            " gets another roll.";
+
+
+        setStatus(
+            lastActionMessage
+        );
+
+    }
+
+
+    /* =====================================================
+       CAPTURE = EXTRA TURN
+
+       Any extra rolls earned by a six have already been
+       completed before the token is moved.
+    ===================================================== */
+
+    if(captured){
+
+    }else{
+
+        advanceToNextPlayer();
+
+
+        lastActionMessage=
+
+            players[
+                currentPlayer
+            ].name+
+
+            "'s turn — roll the dice.";
+
+
+        setStatus(
+            lastActionMessage
+        );
+
+    }
+
+
+    /*
+       Redraw immediately.
+
+       Captured token now appears
+       back in its base on the host.
+    */
+
+    createTokens();
+
+    updatePlayers();
+
+    updateRollButton();
+
+    displayDice();
+
+
+    /*
+       CRITICAL ONLINE SYNC:
+
+       All changed token positions
+       are sent to every guest.
+
+       This includes captured
+       token position = -1.
+    */
+
+    if(
+        onlineMode &&
+        isHost
+    ){
+
+        broadcastState();
+
+    }
+
+}
+
+
+/* =========================================================
+   NEXT PLAYER
+========================================================= */
+
+function advanceToNextPlayer(){
+
+    let attempts=0;
+
+
+    do{
+
+        currentPlayer=
+            (
+                currentPlayer+1
+            )%numberOfPlayers;
+
+
+        attempts++;
+
+
+        if(
+            !onlineMode ||
+            players[
+                currentPlayer
+            ].connected
+        ){
+
+            return;
+
+        }
+
+    }
+    while(
+        attempts<
+        numberOfPlayers
+    );
+
+}
+
+
+/* =========================================================
+   ROLL
+========================================================= */
+
+document
+    .getElementById(
+        "roll"
+    )
+    .addEventListener(
+        "click",
+        rollDice
+    );
+
+
+function rollDice(){
+
+    if(
+        diceRolled ||
+        rollingAnimation ||
+        gameFinished
+    ){
+
+        return;
+
+    }
+
+
+    /*
+       GUEST ASKS HOST.
+    */
+
+    if(
+        onlineMode &&
+        !isHost
+    ){
+
+        if(
+            currentPlayer!==
+            myPlayerIndex
+        ){
+
+            setStatus(
+                "⏳ Wait for your turn."
+            );
+
+
+            return;
+
+        }
+
+
+        sendRollRequest();
+
+        return;
+
+    }
+
+
+    /*
+       Host cannot roll for a guest.
+    */
+
+    if(
+        onlineMode &&
+        isHost &&
+        currentPlayer!==
+        myPlayerIndex
+    ){
+
+        return;
+
+    }
+
+
+    performOfficialRoll();
+
+}
+
+
+/* =========================================================
+   OFFICIAL ROLL
+========================================================= */
+
+function performOfficialRoll(){
+
+    if(
+        diceRolled ||
+        rollingAnimation ||
+        gameFinished
+    ){
+
+        return;
+
+    }
+
+
+    rollingAnimation=true;
+
+
+    updateRollButton();
+
+
+    const dice=
+        document.getElementById(
+            "dice"
+        );
+
+
+    dice.classList.add(
+        "rolling"
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            dice.classList.remove(
+                "rolling"
+            );
+
+
+            const rolledFace=
+                Math.floor(
+                    Math.random()*6
+                )+1;
+
+
+            lastDiceValue=
+                rolledFace;
+
+
+            lastRollPlayer=
+                currentPlayer;
+
+
+            rollId++;
+
+
+            rollingAnimation=false;
+
+
+            /* =================================================
+               THREE SIXES
+            ================================================= */
+
+            turnRollTotal+=rolledFace;
+
+
+            if(rolledFace===6){
+
+                consecutiveSixes++;
+
+            }
+
+
+            displayDice();
+
+
+            if(
+                consecutiveSixes>=3
+            ){
+
+                const player=
+                    players[
+                        currentPlayer
+                    ];
+
+
+                diceRolled=false;
+
+                diceValue=0;
+
+                consecutiveSixes=0;
+
+                turnRollTotal=0;
+
+
+                advanceToNextPlayer();
+
+
+                lastActionMessage=
+
+                    "⚠️ "+
+
+                    player.name+
+
+                    " rolled three 6s in a row. Turn forfeited. "+
+
+                    players[
+                        currentPlayer
+                    ].name+
+
+                    "'s turn.";
+
+
+                setStatus(
+                    lastActionMessage
+                );
+
+
+                createTokens();
+
+                updatePlayers();
+
+                updateRollButton();
+
+                displayDice();
+
+
+                if(
+                    onlineMode &&
+                    isHost
+                ){
+
+                    broadcastState();
+
+                }
+
+
+                return;
+
+            }
+
+
+            /*
+               A six earns another roll immediately. No token can
+               be selected until the complete bonus sequence ends.
+            */
+            if(rolledFace===6){
+
+                diceRolled=false;
+
+                diceValue=0;
+
+
+                lastActionMessage=
+
+                    players[currentPlayer].name+
+
+                    " rolled 6 — bonus roll "+
+
+                    (consecutiveSixes+1)+
+
+                    " of 3. Move after the bonus rolls are complete.";
+
+
+                setStatus(lastActionMessage);
+
+                createTokens();
+
+                updatePlayers();
+
+                updateRollButton();
+
+                displayDice();
+
+
+                if(onlineMode && isHost){
+                    broadcastState();
+                }
+
+
+                return;
+
+            }
+
+
+            /* Use the complete sequence as one movement value. */
+            diceValue=turnRollTotal;
+
+
+            /* =================================================
+               POSSIBLE MOVES
+            ================================================= */
+
+            const possibleMoves=
+                getPossibleMovesForPlayer(
+                    currentPlayer,
+                    diceValue
+                );
+
+
+            if(
+                possibleMoves.length===0
+            ){
+
+                const rollingPlayer=
+                    players[
+                        currentPlayer
+                    ];
+
+
+                const rolled=
+                    diceValue;
+
+
+                diceRolled=false;
+
+                diceValue=0;
+
+                consecutiveSixes=0;
+
+                turnRollTotal=0;
+
+
+                advanceToNextPlayer();
+
+
+                lastActionMessage=
+
+                    rollingPlayer.name+
+
+                    " collected "+
+
+                    rolled+
+
+                    " but had no legal move. "+
+
+                    players[
+                        currentPlayer
+                    ].name+
+
+                    "'s turn.";
+
+
+                setStatus(
+                    lastActionMessage
+                );
+
+            }else{
+
+                diceRolled=true;
+
+
+                lastActionMessage=
+
+                    players[
+                        currentPlayer
+                    ].name+
+
+                    " completed the rolls (move "+
+
+                    diceValue+
+
+                    ") — choose one highlighted token.";
+
+
+                setStatus(
+                    lastActionMessage
+                );
+
+            }
+
+
+            createTokens();
+
+            updatePlayers();
+
+            updateRollButton();
+
+            displayDice();
+
+
+            /*
+               Host broadcasts same
+               exact result to everyone.
+            */
+
+            if(
+                onlineMode &&
+                isHost
+            ){
+
+                broadcastState();
+
+            }
+
+        },
+        320
+    );
+
+}
+
+
+/* =========================================================
+   ROLL BUTTON
+========================================================= */
+
+function updateRollButton(){
+
+    const button=
+        document.getElementById(
+            "roll"
+        );
+
+
+    button.disabled=
+
+        rollingAnimation ||
+
+        diceRolled ||
+
+        gameFinished;
+
+
+    if(
+        onlineMode &&
+        currentPlayer!==
+        myPlayerIndex
+    ){
+
+        button.disabled=true;
+
+    }
+
+}
+
+
+/* =========================================================
+   PLAYER DISPLAY
+========================================================= */
+
+function updatePlayers(){
+
+    const container=
+        document.getElementById(
+            "players"
+        );
+
+
+    container.innerHTML="";
+
+
+    players
+        .slice(
+            0,
+            numberOfPlayers
+        )
+        .forEach(
+            (
+                player,
+                index
+            )=>{
+
+                const div=
+                    document.createElement(
+                        "div"
+                    );
+
+
+                div.className=
+                    "player";
+
+
+                if(
+                    index===
+                    currentPlayer &&
+                    !gameFinished
+                ){
+
+                    div.classList.add(
+                        "active"
+                    );
+
+                }
+
+
+                const home=
+
+                    player.tokens
+
+                    .filter(
+                        position=>
+                            position===57
+                    )
+
+                    .length;
+
+
+                const connection=
+
+                    onlineMode
+
+                    ? (
+                        player.connected
+                        ? " 🟢"
+                        : " ⚪"
+                    )
+
+                    : "";
+
+
+                const you=
+
+                    onlineMode &&
+                    index===
+                    myPlayerIndex
+
+                    ? " (YOU)"
+                    : "";
+
+
+                div.textContent=
+
+                    colourEmoji(
+                        player.colour
+                    )+
+
+                    " "+
+
+                    player.name+
+
+                    you+
+
+                    connection+
+
+                    " — "+
+
+                    home+
+
+                    "/4 HOME";
+
+
+                container.appendChild(
+                    div
+                );
+
+            }
+        );
+
+}
+
+
+/* =========================================================
+   GAME SCREEN
+========================================================= */
+
+function startGameScreen(){
+
+    document
+        .getElementById(
+            "setupScreen"
+        )
+        .style.display=
+            "none";
+
+
+    document
+        .getElementById(
+            "gameScreen"
+        )
+        .style.display=
+            "block";
+
+
+    buildBoard();
+
+    createTokens();
+
+    updatePlayers();
+
+    updateRollButton();
+
+    updateConnectionStatus();
+
+    displayDice();
+
+}
+
+
+/* =========================================================
+   CONNECTION STATUS
+========================================================= */
+
+function updateConnectionStatus(){
+
+    const element=
+        document.getElementById(
+            "connectionStatus"
+        );
+
+
+    if(onlineMode){
+
+        if(isHost){
+
+            element.textContent=
+
+                "🌐 Online Host • "+
+
+                players[0].name;
+
+        }else{
+
+            element.textContent=
+
+                "🌐 Online • Player "+
+
+                (
+                    myPlayerIndex>=0
+                    ? myPlayerIndex+1
+                    : "..."
+                );
+
+        }
+
+
+        element.className=
+            "connection-status online";
+
+    }else{
+
+        element.textContent=
+            "💻 Local Game";
+
+
+        element.className=
+            "connection-status";
+
+    }
+
+}
+
+
+/* =========================================================
+   LOCAL GAME
+========================================================= */
+
+document
+    .getElementById(
+        "startGame"
+    )
+    .addEventListener(
+        "click",
+        startLocalGame
+    );
+
+
+function startLocalGame(){
+
+    if(onlineMode){
+        return;
+    }
+
+
+    saveLocalNames();
+
+
+    for(
+        let i=0;
+        i<numberOfPlayers;
+        i++
+    ){
+
+        players[i].connected=true;
+
+
+        players[i].tokens=[
+            -1,
+            -1,
+            -1,
+            -1
+        ];
+
+    }
+
+
+    currentPlayer=0;
+
+    diceValue=0;
+
+    lastDiceValue=0;
+
+    lastRollPlayer=-1;
+
+    diceRolled=false;
+
+    rollingAnimation=false;
+
+    gameFinished=false;
+
+    consecutiveSixes=0;
+
+    turnRollTotal=0;
+
+    lastActionMessage="";
+
+    rollId=0;
+
+
+    startGameScreen();
+
+
+    lastActionMessage=
+
+        players[0].name+
+
+        "'s turn — roll the dice.";
+
+
+    setStatus(
+        lastActionMessage
+    );
+
+}
+
+
+/* =========================================================
+   CREATE ONLINE GAME
+========================================================= */
+
+document
+    .getElementById(
+        "hostOnline"
+    )
+    .addEventListener(
+        "click",
+        createOnlineGame
+    );
+
+
+function createOnlineGame(){
+
+    if(peer){
+
+        setOnlineStatus(
+            "⚠️ An online room is already active."
+        );
+
+
+        return;
+
+    }
+
+
+    if(
+        typeof Peer===
+        "undefined"
+    ){
+
+        setOnlineStatus(
+            "❌ PeerJS failed to load. Check your internet connection."
+        );
+
+
+        return;
+
+    }
+
+
+    /*
+       HOST NAME COMES FROM
+       DEDICATED YOUR NAME BOX.
+    */
+
+    const nameInput=
+        document.getElementById(
+            "onlineName"
+        );
+
+
+    if(
+        !nameInput ||
+        !nameInput.value.trim()
+    ){
+
+        alert(
+            "Please enter your name before creating the online game."
+        );
+
+
+        nameInput?.focus();
+
+
+        return;
+
+    }
+
+
+    const hostName=
+
+        nameInput.value
+            .trim()
+            .slice(
+                0,
+                20
+            );
+
+
+    /*
+       Reset all online player slots.
+    */
+
+    for(let i=0;i<4;i++){
+
+        const colour=
+            COLOURS[i];
+
+
+        players[i]={
+
+            id:i,
+
+            name:
+                "Player "+
+                (i+1),
+
+            colour:colour,
+
+            start:
+                START_POSITIONS[
+                    colour
+                ],
+
+            tokens:[
+                -1,
+                -1,
+                -1,
+                -1
+            ],
+
+            connected:false,
+
+            peerId:null
+
+        };
+
+    }
+
+
+    /*
+       HOST IS PLAYER 1,
+       BUT THEIR DISPLAY NAME
+       IS THEIR CHOSEN NAME.
+    */
+
+    players[0].name=
+        hostName;
+
+
+    players[0].colour=
+        selectedOnlineColour;
+
+
+    players[0].start=
+        START_POSITIONS[
+            selectedOnlineColour
+        ];
+
+
+    players[0].connected=
+        true;
+
+
+    onlineMode=true;
+
+    isHost=true;
+
+    onlineStarted=false;
+
+    myPlayerIndex=0;
+
+
+    currentPlayer=0;
+
+    diceValue=0;
+
+    lastDiceValue=0;
+
+    lastRollPlayer=-1;
+
+    diceRolled=false;
+
+    rollingAnimation=false;
+
+    gameFinished=false;
+
+    consecutiveSixes=0;
+
+    turnRollTotal=0;
+
+    lastActionMessage="";
+
+    rollId=0;
+
+
+    document
+        .getElementById(
+            "plusPlayers"
+        )
+        .disabled=true;
+
+
+    document
+        .getElementById(
+            "minusPlayers"
+        )
+        .disabled=true;
+
+
+    document
+        .getElementById(
+            "hostOnline"
+        )
+        .disabled=true;
+
+
+    document
+        .getElementById(
+            "onlineName"
+        )
+        .disabled=true;
+
+
+    document
+        .querySelectorAll(
+            ".online-colour-button"
+        )
+        .forEach(
+            button=>
+                button.disabled=true
+        );
+
+
+    setOnlineStatus(
+
+        "🔄 Creating online room for "+
+
+        hostName+
+
+        "..."
+
+    );
+
+
+    try{
+
+        peer=
+            new Peer();
+
+    }catch(error){
+
+        console.error(
+            error
+        );
+
+
+        setOnlineStatus(
+            "❌ Could not initialise PeerJS."
+        );
+
+
+        return;
+
+    }
+
+
+    peer.on(
+        "open",
+        id=>{
+
+            hostPeerId=id;
+
+            myPeerId=id;
+
+
+            const invite=
+                createInviteLink(
+                    id
+                );
+
+
+            document
+                .getElementById(
+                    "inviteLink"
+                )
+                .value=
+                    invite;
+
+
+            document
+                .getElementById(
+                    "inviteBox"
+                )
+                .style.display=
+                    "block";
+
+
+            document
+                .getElementById(
+                    "copyInvite"
+                )
+                .style.display=
+                    "inline-block";
+
+
+            document
+                .getElementById(
+                    "whatsappInvite"
+                )
+                .style.display=
+                    "inline-block";
+
+
+            document
+                .getElementById(
+                    "lobbyInfo"
+                )
+                .style.display=
+                    "block";
+
+
+            document
+                .getElementById(
+                    "startOnlineGame"
+                )
+                .style.display=
+                    "inline-block";
+
+
+            document
+                .getElementById(
+                    "startOnlineGame"
+                )
+                .disabled=true;
+
+
+            setOnlineStatus(
+
+                "✅ "+
+
+                hostName+
+
+                " created the room. Invite "+
+
+                (numberOfPlayers-1)+
+
+                " friend(s)."
+
+            );
+
+
+            updateLobby();
+
+        }
+    );
+
+
+    peer.on(
+        "connection",
+        connection=>{
+
+            setupHostConnection(
+                connection
+            );
+
+        }
+    );
+
+
+    peer.on(
+        "disconnected",
+        ()=>{
+
+            setOnlineStatus(
+                "⚠️ Connection lost. Reconnecting..."
+            );
+
+
+            try{
+
+                peer.reconnect();
+
+            }catch(error){
+
+                console.error(
+                    error
+                );
+
+            }
+
+        }
+    );
+
+
+    peer.on(
+        "error",
+        error=>{
+
+            console.error(
+                "PeerJS error:",
+                error
+            );
+
+
+            setOnlineStatus(
+
+                "❌ "+
+
+                peerErrorMessage(
+                    error
+                )
+
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   INVITE LINK
+========================================================= */
+
+function createInviteLink(
+    peerId
+){
+
+    const url=
+        new URL(
+            window.location.href
+        );
+
+
+    url.search="";
+
+    url.hash="";
+
+
+    url.searchParams.set(
+        "room",
+        peerId
+    );
+
+
+    return url.toString();
+
+}
+
+
+/* =========================================================
+   HOST CONNECTION
+========================================================= */
+
+function setupHostConnection(
+    connection
+){
+
+    connection.on(
+        "open",
+        ()=>{
+
+            connections[
+                connection.peer
+            ]=
+                connection;
+
+
+            sendToConnection(
+                connection,
+                {
+
+                    type:"room-info",
+
+                    numberOfPlayers:
+                        numberOfPlayers,
+
+                    started:
+                        onlineStarted,
+
+                    players:
+                        getSerializablePlayers()
+
+                }
+            );
+
+        }
+    );
+
+
+    connection.on(
+        "data",
+        data=>{
+
+            handleHostMessage(
+                connection,
+                data
+            );
+
+        }
+    );
+
+
+    connection.on(
+        "close",
+        ()=>{
+
+            handleDisconnectedPeer(
+                connection.peer
+            );
+
+        }
+    );
+
+
+    connection.on(
+        "error",
+        error=>{
+
+            console.error(
+                error
+            );
+
+
+            handleDisconnectedPeer(
+                connection.peer
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   HOST MESSAGE
+========================================================= */
+
+function handleHostMessage(
+    connection,
+    data
+){
+
+    if(
+        !data ||
+        !data.type
+    ){
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "join-request"
+    ){
+
+        handleJoinRequest(
+            connection,
+            data
+        );
+
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "roll-request"
+    ){
+
+        const playerIndex=
+            Number(
+                data.playerIndex
+            );
+
+
+        if(
+            !onlineStarted ||
+            gameFinished ||
+            diceRolled ||
+            rollingAnimation
+        ){
+
+            return;
+
+        }
+
+
+        if(
+            playerIndex<0 ||
+            playerIndex>=
+            numberOfPlayers
+        ){
+
+            return;
+
+        }
+
+
+        if(
+            currentPlayer!==
+            playerIndex
+        ){
+
+            return;
+
+        }
+
+
+        if(
+            players[
+                playerIndex
+            ].peerId!==
+            connection.peer
+        ){
+
+            return;
+
+        }
+
+
+        performOfficialRoll();
+
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "move-request"
+    ){
+
+        const playerIndex=
+            Number(
+                data.playerIndex
+            );
+
+
+        const tokenIndex=
+            Number(
+                data.tokenIndex
+            );
+
+
+        if(
+            !onlineStarted ||
+            gameFinished ||
+            !diceRolled
+        ){
+
+            return;
+
+        }
+
+
+        if(
+            playerIndex<0 ||
+            playerIndex>=
+            numberOfPlayers ||
+            tokenIndex<0 ||
+            tokenIndex>3
+        ){
+
+            return;
+
+        }
+
+
+        if(
+            currentPlayer!==
+            playerIndex
+        ){
+
+            return;
+
+        }
+
+
+        if(
+            players[
+                playerIndex
+            ].peerId!==
+            connection.peer
+        ){
+
+            return;
+
+        }
+
+
+        if(
+            canMoveToken(
+                playerIndex,
+                tokenIndex,
+                diceValue
+            )
+        ){
+
+            moveToken(
+                playerIndex,
+                tokenIndex
+            );
+
+        }
+
+
+        return;
+
+    }
+
+}
+
+
+/* =========================================================
+   JOIN REQUEST
+========================================================= */
+
+function handleJoinRequest(
+    connection,
+    data
+){
+
+    if(onlineStarted){
+
+        sendToConnection(
+            connection,
+            {
+
+                type:"join-denied",
+
+                message:
+                    "The game has already started."
+
+            }
+        );
+
+
+        return;
+
+    }
+
+
+    if(
+        getConnectedCount()>=
+        numberOfPlayers
+    ){
+
+        sendToConnection(
+            connection,
+            {
+
+                type:"join-denied",
+
+                message:
+                    "The game is full."
+
+            }
+        );
+
+
+        return;
+
+    }
+
+
+    const playerIndex=
+
+        players.findIndex(
+            (
+                player,
+                index
+            )=>
+
+                index>0 &&
+
+                index<numberOfPlayers &&
+
+                !player.connected
+        );
+
+
+    if(playerIndex===-1){
+
+        sendToConnection(
+            connection,
+            {
+
+                type:"join-denied",
+
+                message:
+                    "No player slot is available."
+
+            }
+        );
+
+
+        return;
+
+    }
+
+
+    const usedColours=
+
+        players
+
+            .slice(
+                0,
+                numberOfPlayers
+            )
+
+            .filter(
+                player=>
+                    player.connected
+            )
+
+            .map(
+                player=>
+                    player.colour
+            );
+
+
+    let requestedColour=
+
+        COLOURS.includes(
+            data.colour
+        )
+
+        ? data.colour
+
+        : null;
+
+
+    /*
+       If selected colour is taken,
+       host assigns next available colour.
+    */
+
+    if(
+        !requestedColour ||
+        usedColours.includes(
+            requestedColour
+        )
+    ){
+
+        requestedColour=
+
+            COLOURS.find(
+                colour=>
+                    !usedColours.includes(
+                        colour
+                    )
+            );
+
+    }
+
+
+    if(!requestedColour){
+
+        sendToConnection(
+            connection,
+            {
+
+                type:"join-denied",
+
+                message:
+                    "No colour is available."
+
+            }
+        );
+
+
+        return;
+
+    }
+
+
+    const chosenName=
+
+        String(
+            data.name ||
+            ""
+        )
+        .trim()
+        .slice(
+            0,
+            20
+        );
+
+
+    if(!chosenName){
+
+        sendToConnection(
+            connection,
+            {
+
+                type:"join-denied",
+
+                message:
+                    "Please enter your name."
+
+            }
+        );
+
+
+        return;
+
+    }
+
+
+    players[
+        playerIndex
+    ].name=
+        chosenName;
+
+
+    players[
+        playerIndex
+    ].colour=
+        requestedColour;
+
+
+    players[
+        playerIndex
+    ].start=
+        START_POSITIONS[
+            requestedColour
+        ];
+
+
+    players[
+        playerIndex
+    ].connected=true;
+
+
+    players[
+        playerIndex
+    ].peerId=
+        connection.peer;
+
+
+    players[
+        playerIndex
+    ].tokens=[
+        -1,
+        -1,
+        -1,
+        -1
+    ];
+
+
+    connections[
+        connection.peer
+    ]=
+        connection;
+
+
+    sendToConnection(
+        connection,
+        {
+
+            type:"join-approved",
+
+            playerIndex:
+                playerIndex,
+
+            numberOfPlayers:
+                numberOfPlayers,
+
+            players:
+                getSerializablePlayers()
+
+        }
+    );
+
+
+    broadcastLobby();
+
+    updateLobby();
+
+
+    setOnlineStatus(
+
+        "✅ "+
+
+        chosenName+
+
+        " joined as Player "+
+
+        (playerIndex+1)+
+
+        ". "+
+
+        getConnectedCount()+
+
+        "/"+
+
+        numberOfPlayers+
+
+        " players connected."
+
+    );
+
+}
+
+
+/* =========================================================
+   SEND
+========================================================= */
+
+function sendToConnection(
+    connection,
+    message
+){
+
+    if(
+        !connection ||
+        !connection.open
+    ){
+
+        return false;
+
+    }
+
+
+    try{
+
+        connection.send(
+            message
+        );
+
+
+        return true;
+
+    }catch(error){
+
+        console.error(
+            "Send error:",
+            error
+        );
+
+
+        return false;
+
+    }
+
+}
+
+
+/* =========================================================
+   SERIALISE PLAYERS
+========================================================= */
+
+function getSerializablePlayers(){
+
+    return players
+
+        .slice(
+            0,
+            numberOfPlayers
+        )
+
+        .map(
+            player=>({
+
+                id:
+                    player.id,
+
+                name:
+                    player.name,
+
+                colour:
+                    player.colour,
+
+                start:
+                    player.start,
+
+                tokens:[
+                    ...player.tokens
+                ],
+
+                connected:
+                    player.connected
+
+            })
+        );
+
+}
+
+
+/* =========================================================
+   LOBBY
+========================================================= */
+
+function broadcastLobby(){
+
+    if(!isHost){
+        return;
+    }
+
+
+    const lobbyPlayers=
+        getSerializablePlayers();
+
+
+    Object.values(
+        connections
+    )
+    .forEach(
+        connection=>{
+
+            sendToConnection(
+                connection,
+                {
+
+                    type:"lobby",
+
+                    numberOfPlayers:
+                        numberOfPlayers,
+
+                    players:
+                        lobbyPlayers
+
+                }
+            );
+
+        }
+    );
+
+}
+
+
+function updateLobby(){
+
+    const count=
+        getConnectedCount();
+
+
+    document
+        .getElementById(
+            "lobbyCount"
+        )
+        .textContent=
+
+            count+
+            "/"+
+            numberOfPlayers;
+
+
+    const container=
+        document.getElementById(
+            "lobbyPlayers"
+        );
+
+
+    container.innerHTML="";
+
+
+    players
+        .slice(
+            0,
+            numberOfPlayers
+        )
+        .forEach(
+            (
+                player,
+                index
+            )=>{
+
+                const div=
+                    document.createElement(
+                        "div"
+                    );
+
+
+                div.className=
+                    "lobby-player";
+
+
+                if(player.connected){
+
+                    const you=
+
+                        onlineMode &&
+                        index===
+                        myPlayerIndex
+
+                        ? " (YOU)"
+                        : "";
+
+
+                    div.textContent=
+
+                        colourEmoji(
+                            player.colour
+                        )+
+
+                        " Player "+
+
+                        (index+1)+
+
+                        ": "+
+
+                        player.name+
+
+                        you;
+
+                }else{
+
+                    div.textContent=
+
+                        "Player "+
+
+                        (index+1)+
+
+                        ": Waiting...";
+
+                }
+
+
+                container.appendChild(
+                    div
+                );
+
+            }
+        );
+
+
+    const startButton=
+        document.getElementById(
+            "startOnlineGame"
+        );
+
+
+    if(
+        isHost &&
+        peer &&
+        !onlineStarted
+    ){
+
+        if(
+            count===
+            numberOfPlayers
+        ){
+
+            startButton.disabled=
+                false;
+
+
+            setOnlineStatus(
+
+                "✅ All "+
+
+                numberOfPlayers+
+
+                " players have joined. Start the game!"
+
+            );
+
+        }else{
+
+            startButton.disabled=
+                true;
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   START ONLINE BUTTON
+========================================================= */
+
+document
+    .getElementById(
+        "startOnlineGame"
+    )
+    .addEventListener(
+        "click",
+        ()=>{
+
+            const invited=
+
+                new URLSearchParams(
+                    window.location.search
+                )
+                .has(
+                    "room"
+                );
+
+
+            if(
+                invited &&
+                !isHost
+            ){
+
+                joinFromInvite();
+
+            }else{
+
+                startOnlineHostGame();
+
+            }
+
+        }
+    );
+
+
+/* =========================================================
+   START HOST GAME
+========================================================= */
+
+function startOnlineHostGame(){
+
+    if(!isHost){
+        return;
+    }
+
+
+    if(
+        getConnectedCount()!==
+        numberOfPlayers
+    ){
+
+        alert(
+
+            "Waiting for players.\n\n"+
+
+            "Joined: "+
+
+            getConnectedCount()+
+
+            "/"+
+
+            numberOfPlayers
+
+        );
+
+
+        return;
+
+    }
+
+
+    for(
+        let i=0;
+        i<numberOfPlayers;
+        i++
+    ){
+
+        players[i].tokens=[
+            -1,
+            -1,
+            -1,
+            -1
+        ];
+
+    }
+
+
+    currentPlayer=0;
+
+    diceValue=0;
+
+    lastDiceValue=0;
+
+    lastRollPlayer=-1;
+
+    diceRolled=false;
+
+    rollingAnimation=false;
+
+    gameFinished=false;
+
+    consecutiveSixes=0;
+
+    turnRollTotal=0;
+
+    rollId=0;
+
+    onlineStarted=true;
+
+
+    lastActionMessage=
+
+        players[0].name+
+
+        "'s turn — roll the dice.";
+
+
+    startGameScreen();
+
+
+    setStatus(
+        lastActionMessage
+    );
+
+
+    broadcastState();
+
+}
+
+
+/* =========================================================
+   GAME STATE
+========================================================= */
+
+function getGameState(){
+
+    return {
+
+        numberOfPlayers:
+            numberOfPlayers,
+
+        players:
+            getSerializablePlayers(),
+
+        currentPlayer:
+            currentPlayer,
+
+        diceValue:
+            diceValue,
+
+        lastDiceValue:
+            lastDiceValue,
+
+        lastRollPlayer:
+            lastRollPlayer,
+
+        diceRolled:
+            diceRolled,
+
+        gameFinished:
+            gameFinished,
+
+        onlineStarted:
+            onlineStarted,
+
+        consecutiveSixes:
+            consecutiveSixes,
+
+        turnRollTotal:
+            turnRollTotal,
+
+        lastActionMessage:
+            lastActionMessage,
+
+        rollId:
+            rollId
+
+    };
+
+}
+
+
+function broadcastState(){
+
+    if(!isHost){
+        return;
+    }
+
+
+    const state=
+        getGameState();
+
+
+    Object.values(
+        connections
+    )
+    .forEach(
+        connection=>{
+
+            sendToConnection(
+                connection,
+                {
+
+                    type:"state",
+
+                    state:state
+
+                }
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   GUEST CONNECTION
+========================================================= */
+
+function connectToHost(
+    roomId
+){
+
+    if(
+        typeof Peer===
+        "undefined"
+    ){
+
+        setOnlineStatus(
+            "❌ PeerJS failed to load."
+        );
+
+
+        return;
+
+    }
+
+
+    onlineMode=true;
+
+    isHost=false;
+
+    onlineStarted=false;
+
+    hostPeerId=roomId;
+
+
+    setOnlineStatus(
+        "🔄 Connecting to host..."
+    );
+
+
+    try{
+
+        peer=
+            new Peer();
+
+    }catch(error){
+
+        console.error(
+            error
+        );
+
+
+        setOnlineStatus(
+            "❌ Could not create PeerJS connection."
+        );
+
+
+        return;
+
+    }
+
+
+    peer.on(
+        "open",
+        id=>{
+
+            myPeerId=id;
+
+
+            const connection=
+
+                peer.connect(
+                    hostPeerId,
+                    {
+                        reliable:true
+                    }
+                );
+
+
+            hostConnection=
+                connection;
+
+
+            setupGuestConnection(
+                connection
+            );
+
+        }
+    );
+
+
+    peer.on(
+        "error",
+        error=>{
+
+            console.error(
+                error
+            );
+
+
+            setOnlineStatus(
+
+                "❌ "+
+
+                peerErrorMessage(
+                    error
+                )
+
+            );
+
+        }
+    );
+
+
+    peer.on(
+        "disconnected",
+        ()=>{
+
+            setOnlineStatus(
+                "⚠️ Network connection lost. Reconnecting..."
+            );
+
+
+            try{
+
+                peer.reconnect();
+
+            }catch(error){
+
+                console.error(
+                    error
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   GUEST DATA CONNECTION
+========================================================= */
+
+function setupGuestConnection(
+    connection
+){
+
+    connection.on(
+        "open",
+        ()=>{
+
+            const input=
+                document.getElementById(
+                    "onlineName"
+                );
+
+
+            const name=
+
+                input?.value
+                    .trim()
+                    .slice(
+                        0,
+                        20
+                    ) || "";
+
+
+            sendToConnection(
+                connection,
+                {
+
+                    type:"join-request",
+
+                    name:name,
+
+                    colour:
+                        selectedOnlineColour
+
+                }
+            );
+
+
+            setOnlineStatus(
+                "🔄 Joining room..."
+            );
+
+        }
+    );
+
+
+    connection.on(
+        "data",
+        data=>{
+
+            handleGuestMessage(
+                data
+            );
+
+        }
+    );
+
+
+    connection.on(
+        "close",
+        ()=>{
+
+            setOnlineStatus(
+                "❌ Host disconnected."
+            );
+
+
+            if(
+                document.getElementById(
+                    "gameScreen"
+                ).style.display===
+                "block"
+            ){
+
+                setStatus(
+                    "❌ Host disconnected."
+                );
+
+            }
+
+        }
+    );
+
+
+    connection.on(
+        "error",
+        error=>{
+
+            console.error(
+                error
+            );
+
+
+            setOnlineStatus(
+                "❌ Connection to host failed."
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   GUEST MESSAGE
+========================================================= */
+
+function handleGuestMessage(
+    data
+){
+
+    if(
+        !data ||
+        !data.type
+    ){
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "room-info"
+    ){
+
+        numberOfPlayers=
+            Number(
+                data.numberOfPlayers
+            );
+
+
+        if(
+            Array.isArray(
+                data.players
+            )
+        ){
+
+            updatePlayersFromServer(
+                data.players
+            );
+
+        }
+
+
+        updatePlayerCount();
+
+        updateLobby();
+
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "join-approved"
+    ){
+
+        myPlayerIndex=
+            Number(
+                data.playerIndex
+            );
+
+
+        numberOfPlayers=
+            Number(
+                data.numberOfPlayers
+            );
+
+
+        updatePlayersFromServer(
+            data.players
+        );
+
+
+        /*
+           Server may have changed colour
+           if requested colour was taken.
+        */
+
+        if(
+            players[
+                myPlayerIndex
+            ]
+        ){
+
+            setSelectedOnlineColour(
+                players[
+                    myPlayerIndex
+                ].colour
+            );
+
+        }
+
+
+        document
+            .getElementById(
+                "onlineName"
+            )
+            .disabled=true;
+
+
+        document
+            .querySelectorAll(
+                ".online-colour-button"
+            )
+            .forEach(
+                button=>
+                    button.disabled=true
+            );
+
+
+        document
+            .getElementById(
+                "startOnlineGame"
+            )
+            .textContent=
+                "⏳ WAITING FOR HOST";
+
+
+        document
+            .getElementById(
+                "startOnlineGame"
+            )
+            .disabled=true;
+
+
+        document
+            .getElementById(
+                "lobbyInfo"
+            )
+            .style.display=
+                "block";
+
+
+        setOnlineStatus(
+
+            "✅ You joined as Player "+
+
+            (myPlayerIndex+1)+
+
+            ": "+
+
+            players[
+                myPlayerIndex
+            ].name+
+
+            ". Waiting for host to start..."
+
+        );
+
+
+        updateConnectionStatus();
+
+        updateLobby();
+
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "join-denied"
+    ){
+
+        setOnlineStatus(
+
+            "❌ "+
+
+            data.message
+
+        );
+
+
+        document
+            .getElementById(
+                "startOnlineGame"
+            )
+            .disabled=false;
+
+
+        peer?.destroy();
+
+        peer=null;
+
+        hostConnection=null;
+
+        onlineMode=false;
+
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "lobby"
+    ){
+
+        numberOfPlayers=
+            Number(
+                data.numberOfPlayers
+            );
+
+
+        updatePlayersFromServer(
+            data.players
+        );
+
+
+        updatePlayerCount();
+
+        updateLobby();
+
+
+        return;
+
+    }
+
+
+    if(
+        data.type===
+        "state"
+    ){
+
+        applyGameState(
+            data.state
+        );
+
+
+        return;
+
+    }
+
+}
+
+
+/* =========================================================
+   UPDATE PLAYERS FROM HOST
+========================================================= */
+
+function updatePlayersFromServer(
+    serverPlayers
+){
+
+    if(
+        !Array.isArray(
+            serverPlayers
+        )
+    ){
+
+        return;
+
+    }
+
+
+    while(
+        players.length<
+        numberOfPlayers
+    ){
+
+        const index=
+            players.length;
+
+
+        const colour=
+            COLOURS[index];
+
+
+        players.push({
+
+            id:index,
+
+            name:
+                "Player "+
+                (index+1),
+
+            colour:colour,
+
+            start:
+                START_POSITIONS[
+                    colour
+                ],
+
+            tokens:[
+                -1,
+                -1,
+                -1,
+                -1
+            ],
+
+            connected:false,
+
+            peerId:null
+
+        });
+
+    }
+
+
+    serverPlayers.forEach(
+        serverPlayer=>{
+
+            const existing=
+                players[
+                    serverPlayer.id
+                ];
+
+
+            players[
+                serverPlayer.id
+            ]={
+
+                id:
+                    serverPlayer.id,
+
+                name:
+                    serverPlayer.name,
+
+                colour:
+                    serverPlayer.colour,
+
+                start:
+                    serverPlayer.start,
+
+                tokens:[
+                    ...serverPlayer.tokens
+                ],
+
+                connected:
+                    serverPlayer.connected,
+
+                peerId:
+                    existing?.peerId ||
+                    null
+
+            };
+
+        }
+    );
+
+
+    if(
+        document.getElementById(
+            "gameScreen"
+        ).style.display===
+        "block"
+    ){
+
+        updatePlayers();
+
+        createTokens();
+
+    }
+
+}
+
+
+/* =========================================================
+   APPLY OFFICIAL STATE
+========================================================= */
+
+function applyGameState(
+    state
+){
+
+    if(isHost){
+        return;
+    }
+
+
+    numberOfPlayers=
+        Number(
+            state.numberOfPlayers
+        );
+
+
+    updatePlayersFromServer(
+        state.players
+    );
+
+
+    currentPlayer=
+        Number(
+            state.currentPlayer
+        );
+
+
+    diceValue=
+        Number(
+            state.diceValue
+        ) || 0;
+
+
+    lastDiceValue=
+        Number(
+            state.lastDiceValue
+        ) || 0;
+
+
+    lastRollPlayer=
+        Number(
+            state.lastRollPlayer
+        );
+
+
+    if(
+        !Number.isInteger(
+            lastRollPlayer
+        )
+    ){
+
+        lastRollPlayer=-1;
+
+    }
+
+
+    diceRolled=
+        Boolean(
+            state.diceRolled
+        );
+
+
+    gameFinished=
+        Boolean(
+            state.gameFinished
+        );
+
+
+    onlineStarted=
+        Boolean(
+            state.onlineStarted
+        );
+
+
+    consecutiveSixes=
+        Number(
+            state.consecutiveSixes
+        ) || 0;
+
+
+    turnRollTotal=
+        Number(
+            state.turnRollTotal
+        ) || 0;
+
+
+    lastActionMessage=
+        String(
+            state.lastActionMessage ||
+            ""
+        );
+
+
+    const receivedRollId=
+        Number(
+            state.rollId
+        ) || 0;
+
+
+    if(
+        onlineStarted &&
+        document.getElementById(
+            "gameScreen"
+        ).style.display!==
+        "block"
+    ){
+
+        startGameScreen();
+
+    }
+
+
+    if(
+        receivedRollId>
+        lastReceivedRollId
+    ){
+
+        lastReceivedRollId=
+            receivedRollId;
+
+
+        animateRemoteDice();
+
+    }
+
+
+    /*
+       Redraw from host's state.
+
+       This is what makes captured
+       pieces disappear from the track
+       and return to base for guests.
+    */
+
+    createTokens();
+
+    updatePlayers();
+
+    updateRollButton();
+
+    updateConnectionStatus();
+
+    displayDice();
+
+
+    if(lastActionMessage){
+
+        setStatus(
+            lastActionMessage
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   REMOTE DICE ANIMATION
+========================================================= */
+
+function animateRemoteDice(){
+
+    const dice=
+        document.getElementById(
+            "dice"
+        );
+
+
+    dice.classList.remove(
+        "rolling"
+    );
+
+
+    void dice.offsetWidth;
+
+
+    dice.classList.add(
+        "rolling"
+    );
+
+
+    setTimeout(
+        ()=>{
+
+            dice.classList.remove(
+                "rolling"
+            );
+
+
+            displayDice();
+
+        },
+        320
+    );
+
+}
+
+
+/* =========================================================
+   GUEST ROLL
+========================================================= */
+
+function sendRollRequest(){
+
+    if(
+        !hostConnection ||
+        !hostConnection.open
+    ){
+
+        setStatus(
+            "❌ You are not connected to the host."
+        );
+
+
+        return;
+
+    }
+
+
+    if(
+        currentPlayer!==
+        myPlayerIndex
+    ){
+
+        setStatus(
+            "⏳ Wait for your turn."
+        );
+
+
+        return;
+
+    }
+
+
+    document
+        .getElementById(
+            "roll"
+        )
+        .disabled=true;
+
+
+    setStatus(
+        "🎲 Rolling..."
+    );
+
+
+    sendToConnection(
+        hostConnection,
+        {
+
+            type:"roll-request",
+
+            playerIndex:
+                myPlayerIndex
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   GUEST MOVE
+========================================================= */
+
+function sendMoveRequest(
+    playerIndex,
+    tokenIndex
+){
+
+    if(
+        !hostConnection ||
+        !hostConnection.open
+    ){
+
+        setStatus(
+            "❌ You are not connected to the host."
+        );
+
+
+        return;
+
+    }
+
+
+    sendToConnection(
+        hostConnection,
+        {
+
+            type:"move-request",
+
+            playerIndex:
+                playerIndex,
+
+            tokenIndex:
+                tokenIndex
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   DISCONNECT
+========================================================= */
+
+function handleDisconnectedPeer(
+    peerId
+){
+
+    const playerIndex=
+
+        players.findIndex(
+            player=>
+                player.peerId===
+                peerId
+        );
+
+
+    if(
+        playerIndex!==-1
+    ){
+
+        players[
+            playerIndex
+        ].connected=false;
+
+
+        players[
+            playerIndex
+        ].peerId=null;
+
+    }
+
+
+    delete connections[
+        peerId
+    ];
+
+
+    broadcastLobby();
+
+    updateLobby();
+
+    updatePlayers();
+
+
+    if(
+        onlineStarted &&
+        playerIndex===
+        currentPlayer &&
+        !gameFinished
+    ){
+
+        diceValue=0;
+
+        diceRolled=false;
+
+        consecutiveSixes=0;
+
+        turnRollTotal=0;
+
+
+        advanceToNextPlayer();
+
+
+        lastActionMessage=
+
+            players[
+                currentPlayer
+            ].name+
+
+            "'s turn — roll the dice.";
+
+
+        setStatus(
+            lastActionMessage
+        );
+
+
+        broadcastState();
+
+    }
+
+
+    if(
+        playerIndex!==-1
+    ){
+
+        setOnlineStatus(
+
+            players[
+                playerIndex
+            ].name+
+
+            " disconnected."
+
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   COPY
+========================================================= */
+
+document
+    .getElementById(
+        "copyInvite"
+    )
+    .addEventListener(
+        "click",
+        async()=>{
+
+            const input=
+                document.getElementById(
+                    "inviteLink"
+                );
+
+
+            if(!input.value){
+                return;
+            }
+
+
+            try{
+
+                await navigator
+                    .clipboard
+                    .writeText(
+                        input.value
+                    );
+
+
+                setOnlineStatus(
+                    "✅ Invite link copied!"
+                );
+
+            }catch(error){
+
+                input.select();
+
+
+                try{
+
+                    document.execCommand(
+                        "copy"
+                    );
+
+                }catch(copyError){
+
+                    console.error(
+                        copyError
+                    );
+
+                }
+
+
+                setOnlineStatus(
+                    "✅ Invite link copied!"
+                );
+
+            }
+
+        }
+    );
+
+
+/* =========================================================
+   WHATSAPP
+========================================================= */
+
+document
+    .getElementById(
+        "whatsappInvite"
+    )
+    .addEventListener(
+        "click",
+        ()=>{
+
+            const link=
+                document.getElementById(
+                    "inviteLink"
+                ).value;
+
+
+            if(!link){
+                return;
+            }
+
+
+            const message=
+
+                "🎲 Join my Ludo game!\n\n"+
+
+                "Enter your own name and join here:\n"+
+
+                link;
+
+
+            const url=
+
+                "https://wa.me/?text="+
+
+                encodeURIComponent(
+                    message
+                );
+
+
+            window.open(
+                url,
+                "_blank",
+                "noopener,noreferrer"
+            );
+
+        }
+    );
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+document
+    .getElementById(
+        "reset"
+    )
+    .addEventListener(
+        "click",
+        resetGame
+    );
+
+
+function resetGame(){
+
+    if(
+        onlineMode &&
+        !isHost
+    ){
+
+        setStatus(
+            "Only the host can reset the online game."
+        );
+
+
+        return;
+
+    }
+
+
+    for(
+        let i=0;
+        i<numberOfPlayers;
+        i++
+    ){
+
+        players[i].tokens=[
+            -1,
+            -1,
+            -1,
+            -1
+        ];
+
+    }
+
+
+    currentPlayer=0;
+
+    diceValue=0;
+
+    lastDiceValue=0;
+
+    lastRollPlayer=-1;
+
+    diceRolled=false;
+
+    rollingAnimation=false;
+
+    gameFinished=false;
+
+    consecutiveSixes=0;
+
+    turnRollTotal=0;
+
+    rollId++;
+
+
+    lastActionMessage=
+
+        players[0].name+
+
+        "'s turn — roll the dice.";
+
+
+    displayDice();
+
+    createTokens();
+
+    updatePlayers();
+
+    updateRollButton();
+
+
+    setStatus(
+        lastActionMessage
+    );
+
+
+    if(
+        onlineMode &&
+        isHost
+    ){
+
+        broadcastState();
+
+    }
+
+}
+
+
+/* =========================================================
+   NEW GAME
+========================================================= */
+
+document
+    .getElementById(
+        "newGame"
+    )
+    .addEventListener(
+        "click",
+        ()=>{
+
+            try{
+
+                if(peer){
+
+                    peer.destroy();
+
+                }
+
+            }catch(error){
+
+                console.error(
+                    error
+                );
+
+            }
+
+
+            window.location.href=
+
+                window.location.origin+
+
+                window.location.pathname;
+
+        }
+    );
+
+
+/* =========================================================
+   INVITE DETECTION
+========================================================= */
+
+function checkInviteLink(){
+
+    const params=
+
+        new URLSearchParams(
+            window.location.search
+        );
+
+
+    const room=
+        params.get(
+            "room"
+        );
+
+
+    /*
+       NORMAL PAGE / HOST
+    */
+
+    if(!room){
+
+        onlineMode=false;
+
+        isHost=false;
+
+
+        document
+            .getElementById(
+                "onlinePlayerHeading"
+            )
+            .textContent=
+                "👤 Your Player";
+
+
+        document
+            .getElementById(
+                "onlineHelp"
+            )
+            .textContent=
+
+                "Choose the number of players, enter your own name, then create an online game.";
+
+
+        document
+            .getElementById(
+                "onlineName"
+            )
+            .placeholder=
+                "Enter your name";
+
+
+        document
+            .getElementById(
+                "hostOnline"
+            )
+            .style.display=
+                "inline-block";
+
+
+        document
+            .getElementById(
+                "onlinePlayerCountSection"
+            )
+            .style.display=
+                "block";
+
+
+        document
+            .getElementById(
+                "localSection"
+            )
+            .style.display=
+                "block";
+
+
+        document
+            .getElementById(
+                "startOnlineGame"
+            )
+            .style.display=
+                "none";
+
+
+        setOnlineStatus(
+            "Online game ready."
+        );
+
+
+        return;
+
+    }
+
+
+    /*
+       INVITED PLAYER
+    */
+
+    onlineMode=false;
+
+    isHost=false;
+
+
+    for(
+        const player
+        of players
+    ){
+
+        player.connected=false;
+
+    }
+
+
+    /*
+       Give guest a different default
+       requested colour for convenience.
+       Host still makes final assignment.
+    */
+
+    setSelectedOnlineColour(
+        "green"
+    );
+
+
+    document
+        .getElementById(
+            "onlinePlayerHeading"
+        )
+        .textContent=
+            "👤 Your Player";
+
+
+    document
+        .getElementById(
+            "onlineHelp"
+        )
+        .textContent=
+
+            "You have been invited. Enter YOUR own name, choose a colour and join the game.";
+
+
+    document
+        .getElementById(
+            "onlineName"
+        )
+        .value="";
+
+
+    document
+        .getElementById(
+            "onlineName"
+        )
+        .placeholder=
+            "Enter your own name";
+
+
+    document
+        .getElementById(
+            "hostOnline"
+        )
+        .style.display=
+            "none";
+
+
+    document
+        .getElementById(
+            "onlinePlayerCountSection"
+        )
+        .style.display=
+            "none";
+
+
+    document
+        .getElementById(
+            "localSection"
+        )
+        .style.display=
+            "none";
+
+
+    document
+        .getElementById(
+            "startOnlineGame"
+        )
+        .style.display=
+            "inline-block";
+
+
+    document
+        .getElementById(
+            "startOnlineGame"
+        )
+        .textContent=
+            "🎮 JOIN ONLINE GAME";
+
+
+    document
+        .getElementById(
+            "startOnlineGame"
+        )
+        .disabled=false;
+
+
+    document
+        .getElementById(
+            "lobbyInfo"
+        )
+        .style.display=
+            "block";
+
+
+    updateLobby();
+
+
+    setOnlineStatus(
+
+        "🎮 Enter your own name and click JOIN ONLINE GAME."
+
+    );
+
+}
+
+
+/* =========================================================
+   JOIN INVITE
+========================================================= */
+
+function joinFromInvite(){
+
+    if(peer){
+
+        setOnlineStatus(
+            "Already connecting..."
+        );
+
+
+        return;
+
+    }
+
+
+    const params=
+
+        new URLSearchParams(
+            window.location.search
+        );
+
+
+    const room=
+        params.get(
+            "room"
+        );
+
+
+    if(!room){
+
+        setOnlineStatus(
+            "❌ No online room was found."
+        );
+
+
+        return;
+
+    }
+
+
+    const input=
+        document.getElementById(
+            "onlineName"
+        );
+
+
+    if(
+        !input ||
+        !input.value.trim()
+    ){
+
+        alert(
+            "Please enter your own player name first."
+        );
+
+
+        input?.focus();
+
+
+        return;
+
+    }
+
+
+    input.value=
+
+        input.value
+            .trim()
+            .slice(
+                0,
+                20
+            );
+
+
+    document
+        .getElementById(
+            "startOnlineGame"
+        )
+        .disabled=true;
+
+
+    document
+        .querySelectorAll(
+            ".online-colour-button"
+        )
+        .forEach(
+            button=>
+                button.disabled=true
+        );
+
+
+    setOnlineStatus(
+        "🔄 Connecting to host..."
+    );
+
+
+    connectToHost(
+        room
+    );
+
+}
+
+
+/* =========================================================
+   PEER ERRORS
+========================================================= */
+
+function peerErrorMessage(
+    error
+){
+
+    const messages={
+
+        "browser-incompatible":
+            "Your browser does not support WebRTC.",
+
+        "disconnected":
+            "PeerJS server connection was lost.",
+
+        "invalid-id":
+            "Invalid room ID.",
+
+        "network":
+            "Network connection failed.",
+
+        "peer-unavailable":
+            "The host room could not be found. Make sure the host still has the game open.",
+
+        "server-error":
+            "PeerJS server error.",
+
+        "socket-error":
+            "PeerJS socket error.",
+
+        "socket-closed":
+            "PeerJS socket closed.",
+
+        "unavailable-id":
+            "This Peer ID is already being used.",
+
+        "webrtc":
+            "WebRTC could not establish the connection."
+
+    };
+
+
+    return(
+
+        messages[
+            error?.type
+        ] ||
+
+        "Online connection error."
+
+    );
+
+}
+
+
+/* =========================================================
+   INITIALISE
+========================================================= */
+
+createPlayerSetup();
+
+updatePlayerCount();
+
+buildBoard();
+
+checkInviteLink();
+
+updateLobby();
+
+displayDice();
+
+</script>
+
+</body>
+</html>
